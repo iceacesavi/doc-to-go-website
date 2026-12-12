@@ -21,7 +21,7 @@ export const site = {
    * Example shape: 2557XXXXXXXX. While null, links open WhatsApp with the
    * message prefilled and the user picks the contact themselves.
    */
-  whatsappNumber: null as Maybe<string>,
+  whatsappNumber: '255786365754' as Maybe<string>,
   email: null as Maybe<string>,
 
   credentials: {

@@ -17,7 +17,7 @@ const year = new Date().getFullYear();
       <ul class="footer__list">
         <li><a href={links.patient} target="_blank" rel="noopener">Request a visit on WhatsApp</a></li>
         <li><a href={links.partner} target="_blank" rel="noopener">Partnership enquiry on WhatsApp</a></li>
-        <li>WhatsApp: <Value value={site.whatsappNumber ? `+${site.whatsappNumber}` : null} label="WhatsApp number" /></li>
+        <li>WhatsApp: <Value value={site.whatsappNumber ? `+${site.whatsappNumber}`.replace(/^\+(\d{3})(\d{3})(\d{3})(\d+)$/, "+$1 $2 $3 $4") : null} label="WhatsApp number" /></li>
         <li>Email: {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Value value={null} label="email address" />}</li>
       </ul>
     </div>
