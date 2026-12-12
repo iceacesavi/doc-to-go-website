@@ -1,0 +1,24 @@
+---
+import { site } from '../config/site';
+import Todo from './Todo.astro';
+---
+<section class="section network" id="network" aria-labelledby="network-title">
+  <div class="wrap network__inner">
+    <h2 id="network-title">A wider network of doctors</h2>
+    <div class="network__body">
+      <p class="lede">When a visit needs another doctor, or {site.doctorName} is already booked, she can coordinate care with trusted colleagues.</p>
+      <p>This depends on their availability and is always arranged with you first.</p>
+      {site.networkDetails ? <p>{site.networkDetails}</p> : <Todo block label="how the network works and whether colleagues or specialties can be named" />}
+    </div>
+  </div>
+</section>
+<style>
+  .network { background: var(--ivory-deep); }
+  .network__inner { display: grid; gap: 1.5rem; }
+  .network__inner > h2 { margin: 0; }
+  .network__body { display: grid; gap: 1rem; align-content: start; }
+  .network__body p + p { margin-top: 0; }
+  @media (min-width: 60rem) {
+    .network__inner { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); }
+  }
+</style>

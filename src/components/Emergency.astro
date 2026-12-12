@@ -1,0 +1,7 @@
+---
+import { site } from '../config/site';
+---
+<p class="emergency" role="note">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="emergency__icon"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
+  <span><strong>Not an emergency service.</strong> In a medical emergency, call <a href={`tel:${site.emergencyNumber}`}>{site.emergencyNumber}</a> and ask for an ambulance, or go to the nearest hospital.</span>
+</p>

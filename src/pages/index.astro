@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import Coverage from '../components/Coverage.astro';
+import Services from '../components/Services.astro';
+import Network from '../components/Network.astro';
+import Partners from '../components/Partners.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { site } from '../config/site';
+---
+<Base
+  title={`${site.doctorName}, GP home, hotel and lodge visits | ${site.brand}`}
+  description={`Private GP visits at home, hotels and lodges in Arusha and Karatu, with Moshi and Babati by arrangement. Request a visit from ${site.doctorName} on WhatsApp.`}
+>
+  <div id="top"></div>
+  <Header />
+  <main id="main">
+    <Hero />
+    <About />
+    <HowItWorks />
+    <Coverage />
+    <Services />
+    <Network />
+    <Partners />
+  </main>
+  <Footer />
+  <MobileBar />
+</Base>

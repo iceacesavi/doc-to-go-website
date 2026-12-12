@@ -1,0 +1,37 @@
+---
+import { site } from '../config/site';
+import Todo from './Todo.astro';
+---
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <h2 id="services-title">Care where you are</h2>
+    <div class="services__grid">
+      <article class="aud">
+        <h3>Home visits for residents</h3>
+        <p>A GP consultation in your own home, for you, your children, or an older relative who finds it hard to get to a clinic.</p>
+      </article>
+      <article class="aud">
+        <h3>Private GP visits for travellers</h3>
+        <p>Unwell on safari or during your stay? A private consultation in your hotel room or lodge, so you don't spend a day of your trip looking for a clinic.</p>
+        <p class="aud__extra"><Todo label="whether receipts for travel insurance claims are provided" /></p>
+      </article>
+    </div>
+    <div class="services__list">
+      <h3>What a visit can cover</h3>
+      {site.services
+        ? <ul>{site.services.map((s) => <li>{s}</li>)}</ul>
+        : <Todo block label="list of services Dr. Muna offers on a visit" />}
+    </div>
+  </div>
+</section>
+<style>
+  .services__grid { display: grid; gap: 2.5rem; }
+  .aud { border-top: 3px solid var(--green); padding-top: 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
+  .aud h3 { font-size: var(--step-2); font-stretch: 75%; line-height: 1.02; }
+  .aud p { color: var(--ink-soft); }
+  .services__list { margin-top: 3rem; display: grid; gap: 1rem; }
+  .services__list ul { margin: 0; padding-left: 1.2em; columns: 2 16rem; }
+  @media (min-width: 48rem) {
+    .services__grid { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); }
+  }
+</style>

@@ -1,0 +1,50 @@
+---
+import { links, site } from '../config/site';
+import Value from './Value.astro';
+import WaIcon from './WaIcon.astro';
+---
+<section class="section how" id="visit" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title">How to request a visit</h2>
+    <ol class="how__steps">
+      <li>
+        <h3>Send a WhatsApp message</h3>
+        <p>Tell {site.doctorName} where you are and when you'd like to be seen. The button below fills in the questions for you. Health details can wait until she replies.</p>
+      </li>
+      <li>
+        <h3>Get availability and price confirmed</h3>
+        <p>She replies with an arrival time and the visit fee for your location. Nothing is booked until you agree.</p>
+      </li>
+      <li>
+        <h3>The doctor comes to you</h3>
+        <p>At your home, hotel room or lodge, at the agreed time.</p>
+      </li>
+    </ol>
+    <div class="how__foot">
+      <a class="btn btn--primary" href={links.patient} target="_blank" rel="noopener"><WaIcon /> Request a visit on WhatsApp</a>
+      <p class="how__hours"><span>Visit hours:</span> <Value value={site.hours} label="service hours" /></p>
+    </div>
+  </div>
+</section>
+<style>
+  .how { background: var(--ivory-deep); }
+  .how__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; counter-reset: step; }
+  .how__steps li { counter-increment: step; display: grid; grid-template-columns: 3.25rem 1fr; gap: 0.35rem 1rem; }
+  .how__steps li::before {
+    content: counter(step);
+    grid-row: span 2;
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 3rem;
+    line-height: 0.9;
+    color: var(--bronze);
+  }
+  .how__steps p { color: var(--ink-soft); }
+  .how__foot { margin-top: 2.75rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
+  .how__hours span { font-weight: 650; }
+  @media (min-width: 60rem) {
+    .how__steps { grid-template-columns: repeat(3, 1fr); gap: 3rem; }
+    .how__steps li { grid-template-columns: 1fr; }
+    .how__steps li::before { grid-row: auto; font-size: 4.5rem; margin-bottom: 0.5rem; }
+  }
+</style>

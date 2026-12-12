@@ -1,0 +1,55 @@
+---
+import { Picture } from 'astro:assets';
+import photo from '../assets/dr-muna-clinic.png';
+import { site } from '../config/site';
+import Value from './Value.astro';
+import Todo from './Todo.astro';
+const c = site.credentials;
+---
+<section class="section about" id="about" aria-labelledby="about-title">
+  <div class="wrap about__grid">
+    <Picture
+      src={photo}
+      formats={['avif', 'webp']}
+        fallbackFormat="jpg"
+      widths={[360, 540, 720]}
+      sizes="(min-width: 60rem) 24rem, 90vw"
+      alt={`${site.doctorName} standing in a clinic`}
+      class="about__photo"
+      loading="lazy"
+    />
+    <div class="about__body">
+      <h2 id="about-title">Meet {site.doctorName}</h2>
+      {site.bio
+        ? <p class="lede">{site.bio}</p>
+        : <Todo block label="short bio in Dr. Muna's own words: background, approach, why home visits" />}
+
+      <h3 class="about__dl-title">Professional details</h3>
+      <dl class="about__dl">
+        <div><dt>Full name</dt><dd><Value value={site.fullName} label="full name and spelling (Muna or Munna)" /></dd></div>
+        <div><dt>Role</dt><dd>General practitioner</dd></div>
+        <div><dt>Qualification</dt><dd><Value value={c.qualification} label="degree and university" /></dd></div>
+        <div><dt>Registration</dt><dd><Value value={c.registration} label="Medical Council of Tanganyika registration number" /></dd></div>
+        <div><dt>Years in practice</dt><dd><Value value={c.yearsInPractice} label="years in practice" /></dd></div>
+        <div><dt>Languages</dt><dd><Value value={c.languages} label="languages spoken" /></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<style>
+  .about__grid { display: grid; gap: 2.5rem; }
+  .about__body { display: grid; gap: 1.25rem; align-content: start; }
+  .about__body > h2 { margin-bottom: 0.5rem; }
+  .about :global(.about__photo) { width: 100%; max-width: 26rem; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: var(--radius); }
+  .about__dl-title { margin-top: 1.25rem; }
+  .about__dl { margin: 0; display: grid; border-top: 1px solid rgb(30 59 44 / 0.2); }
+  .about__dl > div { display: grid; gap: 0.15rem 1.5rem; padding: 0.85rem 0; border-bottom: 1px solid rgb(30 59 44 / 0.2); }
+  .about__dl dt { font-size: var(--step--1); color: var(--ink-soft); font-weight: 550; }
+  .about__dl dd { margin: 0; font-weight: 600; }
+  @media (min-width: 40rem) {
+    .about__dl > div { grid-template-columns: 11rem 1fr; align-items: baseline; }
+  }
+  @media (min-width: 60rem) {
+    .about__grid { grid-template-columns: 24rem 1fr; gap: clamp(3rem, 6vw, 6rem); align-items: start; }
+  }
+</style>

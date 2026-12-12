@@ -1,0 +1,7 @@
+---
+/** Renders an approved value, or a visible placeholder while it is null. */
+import Todo from './Todo.astro';
+interface Props { value: string | null; label: string }
+const { value, label } = Astro.props;
+---
+{value ? <Fragment>{value}</Fragment> : <Todo label={label} />}

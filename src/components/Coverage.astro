@@ -1,0 +1,90 @@
+---
+import { coverage, site } from '../config/site';
+// Town positions projected from latitude/longitude (approximate, for orientation only).
+const pos: Record<string, { x: number; y: number; anchor: 'start' | 'end' | 'middle'; dx: number; dy: number }> = {
+  Arusha: { x: 375, y: 87, anchor: 'middle', dx: 0, dy: -30 },
+  Karatu: { x: 91, y: 79, anchor: 'middle', dx: 0, dy: -30 },
+  Moshi: { x: 559, y: 82, anchor: 'middle', dx: 0, dy: -30 },
+  Babati: { x: 113, y: 323, anchor: 'start', dx: 26, dy: 7 },
+};
+const tierText = {
+  core: 'Core areas, covered regularly',
+  availability: 'Subject to availability',
+  advance: 'By advance appointment only',
+};
+---
+<section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title">
+  <div class="wrap coverage__grid">
+    <div class="coverage__text">
+      <h2 id="coverage-title">Where {site.doctorName} visits</h2>
+      <ul class="coverage__tiers">
+        <li class="tier tier--core">
+          <span class="tier__key" aria-hidden="true"></span>
+          <div><h3>Arusha and Karatu</h3><p>{tierText.core}.</p></div>
+        </li>
+        <li class="tier tier--availability">
+          <span class="tier__key" aria-hidden="true"></span>
+          <div><h3>Moshi</h3><p>{tierText.availability}. Ask about your dates.</p></div>
+        </li>
+        <li class="tier tier--advance">
+          <span class="tier__key" aria-hidden="true"></span>
+          <div><h3>Babati</h3><p>{tierText.advance}. Message well ahead of your preferred day.</p></div>
+        </li>
+      </ul>
+      <p class="coverage__note">Staying somewhere else in northern Tanzania? Send your location and she'll tell you whether a visit is possible.</p>
+    </div>
+
+    <figure class="coverage__map">
+      <svg viewBox="0 0 660 380" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">Map of visit coverage</title>
+        <desc id="map-desc">Karatu lies west of Arusha and Moshi lies east of it, roughly on one line. Babati is south of Karatu. Arusha and Karatu are core areas, Moshi is subject to availability, and Babati is by advance appointment only.</desc>
+        <g class="map__links" fill="none" stroke-linecap="round">
+          <path d="M375 87 L91 79" />
+          <path d="M375 87 L559 82" />
+          <path d="M375 87 Q 230 190 113 323" />
+        </g>
+        {coverage.map((c) => {
+          const p = pos[c.town];
+          return (
+            <g class={`town town--${c.tier}`}>
+              {c.tier === 'core' && <circle class="town__halo" cx={p.x} cy={p.y} r="26" />}
+              <circle class="town__dot" cx={p.x} cy={p.y} r={c.tier === 'core' ? 11 : 10} />
+              <text x={p.x + p.dx} y={p.y + p.dy} text-anchor={p.anchor}>{c.town}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption>Approximate positions, for orientation only.</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .coverage { background: var(--green); color: var(--ivory); }
+  .coverage h2, .coverage h3 { color: var(--ivory); }
+  .coverage__grid { display: grid; gap: 3rem; align-items: center; }
+  .coverage__text > h2 { margin-bottom: 2rem; max-width: 14ch; }
+  .coverage__tiers { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; }
+  .tier { display: grid; grid-template-columns: 1.75rem 1fr; gap: 1rem; align-items: start; }
+  .tier h3 { font-size: var(--step-2); font-stretch: 75%; }
+  .tier p { color: rgb(246 241 228 / 0.82); margin-top: 0.35rem; }
+  .tier__key { width: 1.5rem; height: 1.5rem; border-radius: 50%; margin-top: 0.3rem; }
+  .tier--core .tier__key { background: var(--bronze-light); box-shadow: 0 0 0 5px rgb(210 176 126 / 0.25); }
+  .tier--availability .tier__key { border: 3px solid var(--bronze-light); }
+  .tier--advance .tier__key { border: 3px dashed var(--bronze-light); }
+  .coverage__note { margin-top: 2rem; color: rgb(246 241 228 / 0.82); }
+
+  .coverage__map { margin: 0; }
+  .coverage__map svg { width: 100%; height: auto; overflow: visible; }
+  .coverage__map figcaption { font-size: var(--step--1); color: rgb(246 241 228 / 0.65); margin-top: 0.75rem; }
+  .map__links path { stroke: rgb(246 241 228 / 0.28); stroke-width: 2; stroke-dasharray: 2 9; }
+  .town text { fill: var(--ivory); font-family: var(--font); font-weight: 700; font-stretch: 85%; font-size: 26px; }
+  @media (max-width: 40rem) { .town text { font-size: 34px; } }
+  .town__halo { fill: rgb(210 176 126 / 0.22); }
+  .town--core .town__dot { fill: var(--bronze-light); }
+  .town--availability .town__dot { fill: var(--green); stroke: var(--bronze-light); stroke-width: 4; }
+  .town--advance .town__dot { fill: var(--green); stroke: var(--bronze-light); stroke-width: 4; stroke-dasharray: 5 4; }
+
+  @media (min-width: 60rem) {
+    .coverage__grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 6vw, 6rem); }
+  }
+</style>

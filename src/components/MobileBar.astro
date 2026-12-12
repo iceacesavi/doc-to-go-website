@@ -1,0 +1,38 @@
+---
+import { links } from '../config/site';
+import WaIcon from './WaIcon.astro';
+---
+<div class="mbar" data-mbar>
+  <a class="btn btn--primary mbar__btn" href={links.patient} target="_blank" rel="noopener" data-cta="patient-bar">
+    <WaIcon /> Request a visit on WhatsApp
+  </a>
+</div>
+<script>
+  // Hide the bar while the hero buttons or the partnership section are on screen,
+  // so there is only ever one booking button in view.
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  const watch = ['#hero-ctas', '[data-partners]', 'footer'].map((s) => document.querySelector(s)).filter(Boolean) as Element[];
+  if (bar && 'IntersectionObserver' in window) {
+    const onScreen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      bar.classList.toggle('is-hidden', onScreen.size > 0);
+    });
+    watch.forEach((el) => io.observe(el));
+  }
+</script>
+<style>
+  .mbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    padding: 0.6rem var(--gutter) calc(0.6rem + env(safe-area-inset-bottom));
+    background: rgb(246 241 228 / 0.94);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid rgb(30 59 44 / 0.15);
+    transition: transform 0.25s ease;
+  }
+  .mbar.is-hidden { transform: translateY(110%); }
+  .mbar__btn { width: 100%; min-height: 3rem; }
+  @media (prefers-reduced-motion: reduce) { .mbar { transition: none; } }
+  @media (min-width: 60rem) { .mbar { display: none; } }
+  @media (max-width: 59.99rem) { :global(:root) { --bar-h: 4.25rem; } }
+</style>
