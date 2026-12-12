@@ -8,14 +8,14 @@ const number = (src.match(/whatsappNumber:\s*(?:'(\d+)'|null)/) || [])[1] ?? nul
 
 const expected = {
   patient: [
-    "Hello Dr. Muna, I'd like to request a visit.",
+    "Hello Dr. Munna, I'd like to request a visit.",
     'Location (home, hotel or lodge): ',
     'Area/town: ',
     'Preferred date and time: ',
     'Number of people to be seen: ',
   ].join('\n'),
   partner: [
-    "Hello Dr. Muna, I'm contacting you from ___ (hotel / lodge / tour operator / concierge) in ___.",
+    "Hello Dr. Munna, I'm contacting you from ___ (hotel / lodge / tour operator / concierge) in ___.",
     "We'd like to discuss doctor visits for our guests.",
     'Best contact person: ',
   ].join('\n'),

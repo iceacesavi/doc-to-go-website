@@ -1,7 +1,7 @@
 /**
  * Every fact shown on the site lives here.
  *
- * A value of `null` means Dr. Muna has not supplied or approved it yet.
+ * A value of `null` means Dr. Munna has not supplied or approved it yet.
  * The page renders a visible "[To confirm: …]" tag in its place, so nothing
  * unapproved is ever published by accident. Replace `null` with the approved
  * text to publish it.
@@ -10,10 +10,10 @@
 export type Maybe<T> = T | null;
 
 export const site = {
-  /** Display name used in headings and WhatsApp messages. Spelling to confirm ("Muna" vs "Munna"). */
-  doctorName: 'Dr. Muna',
+  /** Display name used in headings and WhatsApp messages. */
+  doctorName: 'Dr. Munna',
   /** Full legal name as registered. */
-  fullName: null as Maybe<string>,
+  fullName: 'Dr. Munna Warsama' as Maybe<string>,
   brand: 'DOC TO GO',
 
   /**
@@ -22,20 +22,20 @@ export const site = {
    * message prefilled and the user picks the contact themselves.
    */
   whatsappNumber: '255786365754' as Maybe<string>,
-  email: null as Maybe<string>,
+  email: 'munna@doctogo.co.tz' as Maybe<string>,
 
   credentials: {
-    qualification: null as Maybe<string>,
-    registration: null as Maybe<string>, // Medical Council of Tanganyika registration number
-    yearsInPractice: null as Maybe<string>,
-    languages: null as Maybe<string>,
+    qualification: 'MBChB' as Maybe<string>,
+    registration: 'Medical Council of Tanganyika, MCT20241195' as Maybe<string>,
+    yearsInPractice: '3 years' as Maybe<string>,
+    languages: 'English and Swahili' as Maybe<string>,
   },
 
-  /** Short first-person or third-person bio approved by Dr. Muna. */
+  /** Short first-person or third-person bio approved by Dr. Munna. */
   bio: null as Maybe<string>,
 
   /** Service hours, e.g. "Mon–Sat, 08:00–20:00". */
-  hours: null as Maybe<string>,
+  hours: '24 hours a day, 7 days a week' as Maybe<string>,
 
   /** Approved list of services. While null, a placeholder is shown. */
   services: null as Maybe<string[]>,
@@ -49,12 +49,12 @@ export const site = {
   /**
    * Emergency number. Source: UK FCDO travel advice for Tanzania,
    * "Call 112 and ask for an ambulance" (gov.uk/foreign-travel-advice/tanzania/health,
-   * checked December 2026). Confirm with Dr. Muna before launch.
+   * checked December 2026). Confirm with Dr. Munna before launch.
    */
   emergencyNumber: '112',
 
-  /** Set to true once Dr. Muna has approved the portrait photos for publication. */
-  photosApproved: false,
+  /** Set to true once Dr. Munna has approved the portrait photos for publication. */
+  photosApproved: true,
 };
 
 export const coverage = [

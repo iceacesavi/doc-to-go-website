@@ -1,6 +1,6 @@
-# DOC TO GO: Dr. Muna, home, hotel and lodge visits
+# DOC TO GO: Dr. Munna, home, hotel and lodge visits
 
-Static, single-page Astro site for Dr. Muna, a general practitioner offering private visits in northern Tanzania. There is no backend, no booking system and no payments. Visits and partnership enquiries go through WhatsApp.
+Static, single-page Astro site for Dr. Munna, a general practitioner offering private visits in northern Tanzania. There is no backend, no booking system and no payments. Visits and partnership enquiries go through WhatsApp.
 
 ## Run it
 
@@ -17,13 +17,11 @@ Upload the contents of `dist/` to any static host (Netlify, Cloudflare Pages, Gi
 
 ## Editing facts
 
-Every fact lives in `src/config/site.ts`. A value of `null` shows a visible "[To confirm: …]" tag on the page. Replace it with the approved text to publish it. Only publish details Dr. Muna has approved.
+Every fact lives in `src/config/site.ts`. A value of `null` shows a visible "[To confirm: …]" tag on the page. Replace it with the approved text to publish it. Only publish details Dr. Munna has approved.
 
 Before launch:
 
-- Set `whatsappNumber` (digits only, international format, e.g. `2557…`). Until then, the WhatsApp links open WhatsApp with the message prefilled but no recipient.
-- Confirm the name spelling (`Muna` or `Munna`) and fill in credentials, bio, hours, services, network and partnership details.
-- Set `photosApproved: true` once Dr. Muna approves the portraits.
+- Fill in the remaining placeholders: bio, list of services, travel-insurance receipts, network details and partnership terms.
 - Remove `<meta name="robots" content="noindex">` in `src/layouts/Base.astro` and set `site` in `astro.config.mjs` to the real domain.
 
 If you change the WhatsApp messages in `site.ts`, update the expected text in `scripts/check-whatsapp-links.mjs` too.

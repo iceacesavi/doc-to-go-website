@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import portrait from '../assets/dr-muna-portrait.png';
+import portrait from '../assets/dr-munna-portrait.png';
 import markUrl from '../assets/mark.svg?url';
 import { links, site } from '../config/site';
 import WaIcon from './WaIcon.astro';
@@ -23,7 +23,7 @@ import Todo from './Todo.astro';
           Hotel or tour partner enquiry
         </a>
       </div>
-      <p class="hero__fine">Availability and price are confirmed by message before every visit.</p>
+      <p class="hero__fine">{site.hours && <Fragment>Visits {site.hours}. </Fragment>}Availability and price are confirmed by message before every visit.</p>
       <Emergency />
     </div>
 
@@ -42,7 +42,7 @@ import Todo from './Todo.astro';
         loading="eager"
         fetchpriority="high"
       />
-      {!site.photosApproved && <figcaption><Todo label="photo approved by Dr. Muna" /></figcaption>}
+      {!site.photosApproved && <figcaption><Todo label="photo approved by Dr. Munna" /></figcaption>}
     </figure>
   </div>
 </section>
