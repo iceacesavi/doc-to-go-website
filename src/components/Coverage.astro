@@ -1,5 +1,6 @@
 ---
 import { coverage, site } from '../config/site';
+import contoursUrl from '../assets/contours.svg?url';
 // Town positions projected from latitude/longitude (approximate, for orientation only).
 const pos: Record<string, { x: number; y: number; anchor: 'start' | 'end' | 'middle'; dx: number; dy: number }> = {
   Arusha: { x: 375, y: 87, anchor: 'middle', dx: 0, dy: -30 },
@@ -7,13 +8,18 @@ const pos: Record<string, { x: number; y: number; anchor: 'start' | 'end' | 'mid
   Moshi: { x: 559, y: 82, anchor: 'middle', dx: 0, dy: -30 },
   Babati: { x: 113, y: 323, anchor: 'start', dx: 26, dy: 7 },
 };
+const routes = [
+  { to: 'Karatu', d: 'M375 87 L91 79' },
+  { to: 'Moshi', d: 'M375 87 L559 82' },
+  { to: 'Babati', d: 'M375 87 Q 230 190 113 323' },
+];
 const tierText = {
   core: 'Core areas, covered regularly',
   availability: 'Subject to availability',
   advance: 'By advance appointment only',
 };
 ---
-<section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title">
+<section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title" style={`--contours: url(${contoursUrl})`}>
   <div class="wrap coverage__grid">
     <div class="coverage__text">
       <h2 id="coverage-title">Where {site.doctorName} visits</h2>
@@ -38,15 +44,22 @@ const tierText = {
       <svg viewBox="0 0 660 380" role="img" aria-labelledby="map-title map-desc">
         <title id="map-title">Map of visit coverage</title>
         <desc id="map-desc">Karatu lies west of Arusha and Moshi lies east of it, roughly on one line. Babati is south of Karatu. Arusha and Karatu are core areas, Moshi is subject to availability, and Babati is by advance appointment only.</desc>
+        {/* Routes fan out from Arusha. Each dotted route sits under a solid mask
+            that the scroll animation draws; without JS the mask is full and the route shows. */}
+        <defs>
+          {routes.map((r) => (
+            <mask id={`route-${r.to}`} maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="380">
+              <path class="route-mask" d={r.d} pathLength="1" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
+            </mask>
+          ))}
+        </defs>
         <g class="map__links" fill="none" stroke-linecap="round">
-          <path d="M375 87 L91 79" />
-          <path d="M375 87 L559 82" />
-          <path d="M375 87 Q 230 190 113 323" />
+          {routes.map((r) => <path d={r.d} mask={`url(#route-${r.to})`} />)}
         </g>
         {coverage.map((c) => {
           const p = pos[c.town];
           return (
-            <g class={`town town--${c.tier}`}>
+            <g class={`town town--${c.tier}`} data-town={c.town}>
               {c.tier === 'core' && <circle class="town__halo" cx={p.x} cy={p.y} r="26" />}
               <circle class="town__dot" cx={p.x} cy={p.y} r={c.tier === 'core' ? 11 : 10} />
               <text x={p.x + p.dx} y={p.y + p.dy} text-anchor={p.anchor}>{c.town}</text>
@@ -58,8 +71,48 @@ const tierText = {
     </figure>
   </div>
 </section>
+<script>
+  // One scroll-linked moment: as the map scrolls into view, the routes draw out
+  // from Arusha and each town appears when its route reaches it. Scrubbed, so it
+  // reverses on scroll up and lands on the same state at the same position.
+  // Skipped for reduced motion: the finished map is the default.
+  const map = document.querySelector<SVGSVGElement>('.coverage__map svg');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (map && !still) {
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      gsap.registerPlugin(ScrollTrigger);
+      const order = ['Karatu', 'Moshi', 'Babati'];
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: map, start: 'top 85%', end: 'center 50%', scrub: 0.6 },
+      });
+      gsap.set(map.querySelectorAll('.route-mask'), { strokeDasharray: 1, strokeDashoffset: 1 });
+      order.forEach((town, i) => {
+        const g = map.querySelector(`[data-town="${town}"]`);
+        const mask = map.querySelector(`#route-${town} .route-mask`);
+        gsap.set(g, { autoAlpha: 0, scale: 0.9, transformOrigin: '50% 50%', transformBox: 'fill-box' });
+        tl.to(mask, { strokeDashoffset: 0, duration: 1 }, i * 0.35)
+          .to(g, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power2.out' }, i * 0.35 + 0.8);
+      });
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    }).catch(() => {});
+  }
+</script>
+
 <style>
-  .coverage { background: var(--green); color: var(--ivory); }
+  .coverage {
+    position: relative;
+    color: var(--ivory);
+    background:
+      radial-gradient(50rem 30rem at 100% 0%, rgb(221 183 126 / 0.18), transparent 60%),
+      linear-gradient(170deg, var(--green) 0%, var(--green-deep) 100%);
+  }
+  .coverage::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--contours) center / cover no-repeat;
+    opacity: 0.1; transform: scaleX(-1); pointer-events: none;
+  }
+  .coverage__grid { position: relative; }
   .coverage h2, .coverage h3 { color: var(--ivory); }
   .coverage__grid { display: grid; gap: 3rem; align-items: center; }
   .coverage__text > h2 { margin-bottom: 2rem; max-width: 14ch; }

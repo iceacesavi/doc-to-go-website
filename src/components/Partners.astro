@@ -14,14 +14,17 @@ import WaIcon from './WaIcon.astro';
         <li>Availability and fees confirmed for each visit</li>
       </ul>
       {site.partnerTerms ? <p>{site.partnerTerms}</p> : <Todo block label="partnership terms, e.g. referral arrangements or invoicing" />}
-      <a class="btn btn--light" href={links.partner} target="_blank" rel="noopener" data-cta="partner"><WaIcon /> Start a partnership enquiry</a>
+      <a class="btn btn--gold" href={links.partner} target="_blank" rel="noopener" data-cta="partner"><WaIcon /> Start a partnership enquiry</a>
     </div>
   </div>
 </section>
 <style>
   .partners__panel {
-    background: var(--green-deep);
+    background:
+      radial-gradient(40rem 24rem at 100% 0%, rgb(221 183 126 / 0.22), transparent 60%),
+      linear-gradient(150deg, #134a3a 0%, var(--green-deep) 100%);
     color: var(--ivory);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 80px -40px rgb(10 42 33 / 0.8);
     border-radius: calc(var(--radius) * 1.5);
     padding: clamp(2rem, 6vw, 4.5rem);
     display: grid;

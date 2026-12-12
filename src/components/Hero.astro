@@ -2,12 +2,13 @@
 import { Picture } from 'astro:assets';
 import portrait from '../assets/dr-munna-portrait.png';
 import markUrl from '../assets/mark.svg?url';
+import contoursUrl from '../assets/contours.svg?url';
 import { links, site } from '../config/site';
 import WaIcon from './WaIcon.astro';
 import Emergency from './Emergency.astro';
 import Todo from './Todo.astro';
 ---
-<section class="hero" aria-labelledby="hero-title">
+<section class="hero on-dark" aria-labelledby="hero-title" style={`--contours: url(${contoursUrl})`}>
   <div class="wrap hero__grid">
     <div class="hero__text">
       <h1 id="hero-title">A doctor who comes to&nbsp;you.</h1>
@@ -16,10 +17,10 @@ import Todo from './Todo.astro';
         across Arusha and Karatu, with Moshi and Babati by arrangement.
       </p>
       <div class="hero__ctas" id="hero-ctas">
-        <a class="btn btn--primary" href={links.patient} target="_blank" rel="noopener" data-cta="patient">
+        <a class="btn btn--gold" href={links.patient} target="_blank" rel="noopener" data-cta="patient">
           <WaIcon /> Request a visit on WhatsApp
         </a>
-        <a class="btn btn--secondary" href={links.partner} target="_blank" rel="noopener" data-cta="partner">
+        <a class="btn btn--glass" href={links.partner} target="_blank" rel="noopener" data-cta="partner">
           Hotel or tour partner enquiry
         </a>
       </div>
@@ -67,12 +68,34 @@ import Todo from './Todo.astro';
 </script>
 
 <style>
-  .hero { padding-block: clamp(1rem, 3vw, 3rem) var(--section); overflow-x: clip; }
+  .hero {
+    position: relative;
+    padding-block: 6.5rem var(--section);
+    overflow-x: clip;
+    color: var(--ivory);
+    background:
+      radial-gradient(60rem 40rem at 85% 10%, rgb(221 183 126 / 0.28), transparent 60%),
+      radial-gradient(50rem 36rem at 0% 100%, rgb(35 102 79 / 0.55), transparent 65%),
+      linear-gradient(160deg, #134a3a 0%, var(--green) 45%, var(--green-deep) 100%);
+  }
+  /* Topographic contours: the highlands the visits cross */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--contours) center / cover no-repeat;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .hero__grid { position: relative; }
+  .hero h1 { color: var(--ivory); }
+  .hero__lede { color: rgb(247 241 227 / 0.84); }
+  .hero__fine { color: rgb(247 241 227 / 0.72); }
   .hero__grid { display: grid; gap: 2rem; align-items: center; }
   .hero__text { display: grid; gap: 1.5rem; justify-items: start; }
   .hero__lede { max-width: 34ch; }
+  .hero h1 { text-shadow: 0 2px 30px rgb(0 0 0 / 0.25); }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero__fine { font-size: var(--step--1); color: var(--ink-soft); margin-top: -0.5rem; }
+  .hero__fine { font-size: var(--step--1); margin-top: -0.5rem; }
 
   .hero__figure { position: relative; margin: 0; order: -1; isolation: isolate; }
   .hero__photo, .hero__figure :global(picture img) {
@@ -80,9 +103,10 @@ import Todo from './Todo.astro';
     aspect-ratio: 4 / 3.4;
     object-fit: cover;
     object-position: 50% 12%;
-    border-radius: var(--radius);
+    border-radius: calc(var(--radius) * 1.6);
     position: relative;
     z-index: 1;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 30px 60px -24px rgb(0 0 0 / 0.65);
   }
   .hero__figure figcaption { margin-top: 0.6rem; font-size: var(--step--1); }
 
@@ -94,12 +118,14 @@ import Todo from './Todo.astro';
     right: -3%;
     top: -7%;
     pointer-events: none;
-    filter: drop-shadow(0 10px 18px rgb(20 42 31 / 0.18));
+    filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35));
   }
   .hero__mark-static, .hero__mark :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hero__mark :global(canvas) { opacity: 0; transition: opacity 0.8s ease; }
-  .hero__mark:global(.is-live) :global(canvas) { opacity: 1; }
-  .hero__mark:global(.is-live) .hero__mark-static { opacity: 0; transition: opacity 0.8s ease; }
+  /* Crossfade from the still mark to the live one; a light blur bridges the two states */
+  .hero__mark :global(canvas) { opacity: 0; filter: blur(3px); transition: opacity 400ms var(--ease-out), filter 400ms var(--ease-out); }
+  .hero__mark:global(.is-live) :global(canvas) { opacity: 1; filter: none; }
+  .hero__mark-static { transition: opacity 400ms var(--ease-out); }
+  .hero__mark:global(.is-live) .hero__mark-static { opacity: 0; }
 
   @media (max-width: 47.99rem) {
     /* On phones the photo comes first: keep the face and shoulders, not the full coat */
@@ -108,7 +134,8 @@ import Todo from './Todo.astro';
 
   @media (min-width: 60rem) {
     .hero__grid { grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 5rem); }
-    .hero__figure { order: 0; padding: 3.5rem 0 0 0; }
+    .hero { padding-top: 8rem; }
+    .hero__figure { order: 0; padding: 1.5rem 0 0 0; }
     .hero__photo, .hero__figure :global(picture img) { aspect-ratio: 4 / 5; object-position: 50% 20%; }
     .hero__mark { width: 42%; right: auto; left: -17%; top: 0.5rem; }
   }

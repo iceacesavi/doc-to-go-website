@@ -26,6 +26,10 @@ Before launch:
 
 If you change the WhatsApp messages in `site.ts`, update the expected text in `scripts/check-whatsapp-links.mjs` too.
 
-## 3D mark
+## Motion
 
-The bronze cross-in-a-ring in the hero is rendered with Three.js (`src/scripts/mark3d.ts`). It loads only after the page has finished loading, and only on screens 768px or wider with WebGL available, no reduced-motion preference and no data saver. Everyone else sees the static `src/assets/mark.svg`.
+The bronze cross-in-a-ring in the hero is rendered with Three.js (`src/scripts/mark3d.ts`). It loads only after the page has finished loading, and only on screens 768px or wider with WebGL available, no reduced-motion preference and no data saver. Everyone else sees the static `src/assets/mark.svg`, which also comes back if the WebGL context is lost. Scroll turns the mark a quarter turn as the hero leaves (exact scroll progress, smoothed with frame-rate independent damping), and a small value-noise shader breaks up the bronze so it doesn't look like plastic.
+
+The coverage map draws its routes out from Arusha as it scrolls into view (GSAP ScrollTrigger, scrubbed, so it reverses on scroll up). With reduced motion, GSAP is never loaded and the finished map shows.
+
+Buttons use a liquid-glass treatment (gradient body, specular rim, sheen). Hover effects apply only to mouse and trackpad, and press feedback is a 160ms scale to 0.97.
