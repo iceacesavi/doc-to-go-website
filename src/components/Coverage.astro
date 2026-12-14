@@ -1,0 +1,100 @@
+---
+import contoursUrl from '../assets/contours.svg?url';
+import { coverage, statusText } from '../config/site';
+import StatusMarker from './StatusMarker.astro';
+
+// Project latitude/longitude onto the graphic. Approximate, for orientation only.
+const W = 640, H = 400;
+const x = (lon: number) => Math.round(50 + ((lon - 35.5) / 2) * 540);
+const y = (lat: number) => Math.round(90 + ((-3.25 - lat) / 1.1) * 260);
+const label: Record<string, { anchor: 'start' | 'middle' | 'end'; dx: number; dy: number }> = {
+  Arusha: { anchor: 'start', dx: 22, dy: 38 },
+  Karatu: { anchor: 'start', dx: -14, dy: -52 },
+  Moshi: { anchor: 'end', dx: 14, dy: -52 },
+  Babati: { anchor: 'start', dx: 28, dy: -6 },
+};
+const towns = coverage.map((c) => ({ ...c, x: x(c.lon), y: y(c.lat), ...label[c.town] }));
+// Routes fan out from Arusha; if it's ever missing from the config, the map just draws no routes.
+const hub = towns.find((t) => t.town === 'Arusha');
+---
+<section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title" style={`--contours: url(${contoursUrl})`}>
+  <div class="wrap coverage__grid">
+    <div class="coverage__text">
+      <h2 id="coverage-title">Where we visit</h2>
+      <ul class="coverage__list">
+        {coverage.map((c) => (
+          <li>
+            <StatusMarker status={c.status} />
+            <span class="coverage__town">{c.town}</span>
+            <span class="coverage__status">{statusText[c.status]}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="coverage__note">Staying somewhere else? Send your location on WhatsApp and we’ll tell you whether a visit is possible.</p>
+    </div>
+
+    <figure class="coverage__map">
+      {/* The list above carries the same towns for screen readers; only the drawing is hidden. */}
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <g class="map__roads">
+          {hub && towns.filter((t) => t !== hub).map((t) => <line x1={hub.x} y1={hub.y} x2={t.x} y2={t.y} />)}
+        </g>
+        {towns.map((t) => (
+          <g class={`town town--${t.status}`}>
+            {t.status === 'core' && <circle class="town__halo" cx={t.x} cy={t.y} r="20" />}
+            <circle class="town__dot" cx={t.x} cy={t.y} r="10" />
+            <text x={t.x + t.dx} y={t.y + t.dy} text-anchor={t.anchor}>
+              <tspan class="town__name">{t.town}</tspan>
+              <tspan class="town__status" x={t.x + t.dx} dy="22">{statusText[t.status]}</tspan>
+            </text>
+          </g>
+        ))}
+      </svg>
+      <figcaption>Illustrative map. Town positions are approximate.</figcaption>
+    </figure>
+  </div>
+</section>
+<style>
+  .coverage {
+    position: relative;
+    overflow-x: clip;
+    color: var(--ivory);
+    background: linear-gradient(165deg, #134a3a 0%, var(--green) 50%, var(--green-deep) 100%);
+  }
+  .coverage::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--contours) center / cover no-repeat; opacity: 0.12; pointer-events: none;
+  }
+  .coverage__grid { position: relative; display: grid; gap: 2.5rem; align-items: center; }
+  .coverage h2 { color: var(--ivory); margin-bottom: 1.75rem; }
+  .coverage__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .coverage__list li {
+    display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.85rem; align-items: center;
+    padding-block: 0.9rem; border-bottom: 1px solid rgb(247 241 227 / 0.16);
+  }
+  .coverage__list li:first-child { border-top: 1px solid rgb(247 241 227 / 0.16); }
+  .coverage__list :global(.marker) { grid-row: span 2; }
+  .coverage__town { font-size: var(--step-1); font-weight: 800; font-stretch: 80%; line-height: 1.2; }
+  .coverage__status { color: rgb(247 241 227 / 0.82); }
+  .coverage__note { margin-top: 1.5rem; font-size: var(--step--1); color: rgb(247 241 227 / 0.78); }
+
+  .coverage__map { margin: 0; display: none; }
+  .coverage__map svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .coverage__map figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: rgb(247 241 227 / 0.72); }
+  .map__roads line { stroke: rgb(232 196 140 / 0.55); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
+  .town text { fill: var(--ivory); font-family: var(--font); }
+  .town__name { font-size: 24px; font-weight: 800; font-stretch: 80%; }
+  .town__status { font-size: 17px; fill: rgb(247 241 227 / 0.85); }
+  .town__halo { fill: rgb(232 196 140 / 0.18); }
+  .town--core .town__dot { fill: var(--gold); }
+  .town--availability .town__dot { fill: var(--green-deep); stroke: var(--gold); stroke-width: 3.5; }
+  .town--advance .town__dot { fill: var(--green-deep); stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: 5 4; }
+
+  /* Phones get the stacked list only; the graphic needs width to stay readable. */
+  @media (min-width: 48rem) {
+    .coverage__map { display: block; }
+  }
+  @media (min-width: 64rem) {
+    .coverage__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+import { links, site } from '../config/site';
+import Wordmark from './Wordmark.astro';
+
+const nav = [
+  { href: '#how', label: 'How it works' },
+  { href: '#coverage', label: 'Where we visit' },
+  { href: '#doctors', label: 'Our doctors' },
+  { href: '#partners', label: 'Hotels and lodges' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+<header class="header">
+  <div class="wrap">
+    <div class="header__bar">
+      <a href="#top" class="header__logo" aria-label={`${site.brand}, back to top`}><Wordmark /></a>
+      <nav aria-label="Sections" class="header__nav">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <a class="btn btn--primary header__cta" href={links.visit} target="_blank" rel="noopener">Request a visit</a>
+      <details class="menu" data-menu>
+        <summary class="menu__toggle">Menu</summary>
+        <nav aria-label="Sections" class="menu__panel">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<script>
+  // Close the phone menu after a section link is chosen.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) menu.open = false;
+  });
+</script>
+<style>
+  /* Floating bar. Fixed on wide screens (anchors offset by --header-h in global.css);
+     on phones it sits at the top of the page and scrolls away. */
+  .header { position: absolute; top: 0; left: 0; right: 0; z-index: 40; padding-top: 0.75rem; }
+  .header__bar {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 0.35rem 0.4rem 0.35rem 1rem;
+    border-radius: 999px;
+    background: rgb(247 241 227 / 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    box-shadow: 0 10px 28px -16px rgb(0 0 0 / 0.5);
+  }
+  .header__logo { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; color: var(--green); }
+  .header__nav { display: none; gap: 1.5rem; margin-left: auto; font-size: var(--step--1); font-weight: 600; }
+  .header__nav a, .menu__panel a { text-decoration: none; color: var(--ink-soft); padding-block: 0.6rem; }
+  .header__cta { display: none; min-height: 2.75rem; padding-block: 0.45rem; font-size: var(--step--1); }
+
+  .menu { margin-left: auto; position: relative; }
+  .menu__toggle {
+    list-style: none; cursor: pointer;
+    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem;
+    border-radius: 999px; font-weight: 650; font-size: var(--step--1);
+    color: var(--green); border: 1px solid rgb(15 59 46 / 0.25);
+  }
+  .menu__toggle::-webkit-details-marker { display: none; }
+  .menu[open] .menu__toggle { background: var(--green); color: var(--ivory); }
+  .menu__panel {
+    position: absolute; right: 0; top: calc(100% + 0.5rem);
+    display: grid; min-width: 13rem; padding: 0.5rem 1rem;
+    background: var(--ivory); border-radius: var(--radius);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.55);
+  }
+  .menu__panel a { display: block; padding-block: 0.7rem; border-bottom: 1px solid var(--line); }
+  .menu__panel a:last-child { border-bottom: 0; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .header__nav a:hover, .menu__panel a:hover { color: var(--green); text-decoration: underline; }
+  }
+  @media (min-width: 64rem) {
+    .header { position: fixed; }
+    .header__nav, .header__cta { display: inline-flex; }
+    .menu { display: none; }
+  }
+</style>

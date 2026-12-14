@@ -1,0 +1,102 @@
+---
+import contoursUrl from '../assets/contours.svg?url';
+import { links, site } from '../config/site';
+import WaIcon from './WaIcon.astro';
+---
+<section class="hero on-dark" aria-labelledby="hero-title" style={`--contours: url(${contoursUrl})`}>
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <h1 id="hero-title">The doctor that comes to&nbsp;you.</h1>
+      <p class="hero__lede">
+        Private doctor visits at your home, hotel or lodge in Arusha and Karatu. Moshi visits are subject to
+        availability, and Babati visits can be arranged in advance.
+      </p>
+      <div class="hero__ctas" data-hides-bar>
+        <a class="btn btn--gold" href={links.visit} target="_blank" rel="noopener">
+          <WaIcon /> Request a visit on WhatsApp
+        </a>
+        <a class="btn btn--glass" href="#coverage">Check coverage</a>
+      </div>
+      <p class="hero__partner">Booking for a guest? <a href="#partners">Hotel, lodge and tour operator enquiries</a></p>
+      <p class="hero__emergency">Not an emergency service. In an emergency, call <a href={`tel:${site.emergencyNumber}`}>{site.emergencyNumber}</a>.</p>
+    </div>
+
+    <div class="hero__art" aria-hidden="true">
+      <svg viewBox="0 0 560 440" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Low sun and the highlands on the horizon -->
+        <circle class="art-sun" cx="400" cy="120" r="46" />
+        <path class="art-faint" d="M20 236 L120 170 L168 196 L262 104 L300 128 L322 116 L408 186 L452 168 L540 236" />
+        <path class="art-faint" d="M262 104 L282 124 L294 116 L306 130 L322 116" />
+        <path class="art-faint" d="M20 262 C 140 250, 260 270, 540 252" />
+        <path class="art-faint" d="M20 288 C 160 300, 300 280, 540 292" />
+        <!-- Flat-topped acacia -->
+        <path class="art-line" d="M200 304 V 276 M200 286 L 188 272 M200 282 L 214 270" />
+        <path class="art-line" d="M160 270 C 170 256, 230 256, 240 270 C 218 276, 182 276, 160 270 Z" />
+        <!-- A home -->
+        <path class="art-line" d="M64 352 L112 312 L160 352" />
+        <path class="art-line" d="M74 344 V 392 H 150 V 344" />
+        <path class="art-line" d="M102 392 V 366 H 122 V 392" />
+        <!-- A lodge with a thatched roof -->
+        <path class="art-line" d="M318 318 L408 232 L498 318 Z" />
+        <path class="art-faint" d="M348 290 L408 232 M372 318 L408 270 M444 318 L408 270 M468 290 L408 232" />
+        <path class="art-line" d="M336 318 V 392 H 480 V 318" />
+        <rect class="art-door" x="392" y="340" width="32" height="52" rx="3" />
+        <path class="art-line" d="M350 340 H 374 V 362 H 350 Z M442 340 H 466 V 362 H 442 Z" />
+        <!-- The road to the door -->
+        <path class="art-road" d="M20 432 C 110 424, 170 404, 232 404 S 360 408, 408 392" />
+        <!-- Doctor's bag arriving -->
+        <g class="art-bag" transform="translate(222 350)">
+          <path d="M18 10 V 4 a4 4 0 0 1 4-4 h16 a4 4 0 0 1 4 4 V 10" />
+          <rect x="0" y="10" width="60" height="42" rx="8" />
+          <path d="M30 20 V 42 M19 31 H 41" stroke-width="5" />
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: 6rem clamp(3rem, 7vw, 6rem);
+    overflow-x: clip;
+    color: var(--ivory);
+    background:
+      linear-gradient(160deg, #134a3a 0%, var(--green) 45%, var(--green-deep) 100%);
+  }
+  /* Topographic contours */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--contours) center / cover no-repeat;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+  .hero__grid { position: relative; display: grid; gap: 2.5rem; align-items: center; }
+  .hero__text { display: grid; gap: 1.25rem; justify-items: start; }
+  .hero h1 { color: var(--ivory); font-size: var(--step-4); max-width: 12ch; overflow-wrap: break-word; min-width: 0; }
+  .hero__lede { font-size: var(--step-1); line-height: 1.5; color: rgb(247 241 227 / 0.88); max-width: 40ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
+  .hero__text p + p { margin-top: 0; }
+  .hero__partner, .hero__emergency { font-size: var(--step--1); color: rgb(247 241 227 / 0.8); }
+  .hero__partner a { color: var(--gold); font-weight: 650; }
+  .hero__emergency a { color: #f3bfa9; font-weight: 700; }
+
+  .hero__art svg { width: 100%; height: auto; max-height: 22rem; margin-inline: auto; display: block; }
+  .art-faint { stroke: rgb(247 241 227 / 0.4); stroke-width: 1.5; }
+  .art-sun { fill: rgb(232 196 140 / 0.14); stroke: rgb(232 196 140 / 0.5); stroke-width: 1.5; }
+  .art-line { stroke: rgb(247 241 227 / 0.92); stroke-width: 2.5; }
+  .art-door { fill: rgb(232 196 140 / 0.22); stroke: var(--gold); stroke-width: 2.25; }
+  .art-road { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 2 10; }
+  .art-bag { stroke: var(--gold); stroke-width: 2.5; fill: rgb(10 42 33 / 0.85); }
+
+  @media (max-width: 47.99rem) {
+    /* Phones: headline and booking button first, a shorter picture after them */
+    .hero__art svg { max-height: 13rem; }
+  }
+  @media (min-width: 64rem) {
+    .hero { padding-top: 8.5rem; }
+    .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); }
+    .hero__art svg { max-height: none; }
+  }
+</style>

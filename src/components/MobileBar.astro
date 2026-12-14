@@ -1,0 +1,65 @@
+---
+import { links } from '../config/site';
+import WaIcon from './WaIcon.astro';
+---
+<div class="mbar" data-mbar>
+  <a class="btn btn--primary mbar__btn" href={links.visit} target="_blank" rel="noopener">
+    <WaIcon size={18} /> Request a visit on WhatsApp
+  </a>
+</div>
+<script>
+  // Hide the bar while another booking button, a doctor profile or the footer is on screen,
+  // so it never duplicates a button or covers profile details.
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  // Buttons hide it whenever they're on screen; [data-hides-bar="under"] (doctor profiles)
+  // only while they reach the strip at the bottom where the bar sits.
+  if (bar && 'IntersectionObserver' in window) {
+    const onScreen = new Set<Element>();
+    const update = (entries: IntersectionObserverEntry[]) => {
+      for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      bar.classList.toggle('is-hidden', onScreen.size > 0);
+    };
+    const els = [...document.querySelectorAll<HTMLElement>('[data-hides-bar]')];
+    const under = els.filter((el) => el.dataset.hidesBar === 'under');
+    const anywhere = new IntersectionObserver(update);
+    els.filter((el) => !under.includes(el)).forEach((el) => anywhere.observe(el));
+    // The strip is measured in pixels from the bar's own height, so it fits short landscape screens too.
+    let strip: IntersectionObserver | undefined;
+    const watchStrip = () => {
+      strip?.disconnect();
+      under.forEach((el) => onScreen.delete(el));
+      const top = Math.max(0, window.innerHeight - bar.offsetHeight - 16);
+      strip = new IntersectionObserver(update, { rootMargin: `-${top}px 0px 0px 0px` });
+      under.forEach((el) => strip!.observe(el));
+    };
+    watchStrip();
+    // Coalesce resize bursts into at most one re-measure per frame.
+    let pending = 0;
+    window.addEventListener('resize', () => {
+      if (!pending) pending = requestAnimationFrame(() => { pending = 0; watchStrip(); });
+    });
+    // Re-measure if the bar itself changes height (web font swap, text wrap) without a window resize.
+    let lastH = bar.offsetHeight;
+    new ResizeObserver(() => {
+      if (bar.offsetHeight !== lastH) { lastH = bar.offsetHeight; watchStrip(); }
+    }).observe(bar);
+  }
+</script>
+<style>
+  .mbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    background: rgb(247 241 227 / 0.92);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border-top: 1px solid rgb(15 59 46 / 0.12);
+    transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  }
+  .mbar.is-hidden { transform: translateY(100%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s 200ms; }
+  .mbar__btn { width: 100%; min-height: 2.75rem; padding-block: 0.4rem; font-size: var(--step--1); }
+  @media (prefers-reduced-motion: reduce) {
+    .mbar, .mbar.is-hidden { transition: opacity 150ms ease, visibility 0s 150ms; }
+    .mbar.is-hidden { transform: none; }
+  }
+  @media (min-width: 64rem) { .mbar { display: none; } }
+</style>

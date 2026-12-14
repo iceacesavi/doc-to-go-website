@@ -1,0 +1,71 @@
+---
+// Renders every published doctor from src/data/doctors.ts.
+import { Picture } from 'astro:assets';
+import { initials, publishedDoctors } from '../data/doctors';
+const single = publishedDoctors.length === 1;
+---
+{publishedDoctors.length > 0 && (
+  <section class="section doctors" id="doctors" aria-labelledby="doctors-title">
+    <div class="wrap">
+      <h2 id="doctors-title">Our doctors</h2>
+      <ul class:list={['doctors__list', { 'doctors__list--single': single }]} data-hides-bar="under">
+        {publishedDoctors.map((d) => (
+          <li class="doctor">
+            <div class="doctor__media">
+              {d.photo ? (
+                <Picture
+                  src={d.photo}
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  widths={[320, 480, 720]}
+                  sizes={single ? '(min-width: 48rem) 22rem, 90vw' : '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw'}
+                  alt={d.photoAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="doctor__initials" aria-hidden="true">
+                  <span>{initials(d.name)}</span>
+                </div>
+              )}
+            </div>
+            <div class="doctor__body">
+              <h3>{d.name}</h3>
+              <p class="doctor__role">{d.role}</p>
+              {d.bio && <p class="doctor__bio">{d.bio}</p>}
+              {d.credentials && d.credentials.length > 0 && (
+                <ul class="doctor__creds">
+                  {d.credentials.map((c) => <li>{c}</li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+<style>
+  .doctors__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .doctor { display: grid; gap: 1.25rem; align-content: start; }
+  .doctor__media :global(img), .doctor__initials {
+    width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%;
+    border-radius: var(--radius);
+  }
+  .doctor__initials {
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, #134a3a, var(--green-deep));
+  }
+  .doctor__initials span { font-size: clamp(3rem, 10vw, 5rem); font-weight: 800; font-stretch: 75%; color: var(--gold); letter-spacing: 0.02em; }
+  .doctor h3 { font-size: var(--step-2); }
+  .doctor__role { margin-top: 0.4rem; font-weight: 650; color: var(--bronze-ink); }
+  .doctor__bio { margin-top: 1rem; color: var(--ink-soft); }
+  .doctor__creds { margin: 1.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .doctor__creds li { padding-block: 0.65rem; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+
+  /* One doctor: a single wide profile instead of a lone card in a grid */
+  @media (min-width: 48rem) {
+    .doctors__list--single { grid-template-columns: minmax(0, 1fr); }
+    .doctors__list--single .doctor { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  }
+</style>
