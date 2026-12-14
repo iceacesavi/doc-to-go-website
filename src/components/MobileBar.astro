@@ -33,7 +33,11 @@ import WaIcon from './WaIcon.astro';
       under.forEach((el) => strip!.observe(el));
     };
     watchStrip();
-    window.addEventListener('resize', watchStrip);
+    // Coalesce resize bursts into at most one re-measure per frame.
+    let pending = 0;
+    window.addEventListener('resize', () => {
+      if (!pending) pending = requestAnimationFrame(() => { pending = 0; watchStrip(); });
+    });
     // Re-measure if the bar itself changes height (web font swap, text wrap) without a window resize.
     let lastH = bar.offsetHeight;
     new ResizeObserver(() => {
