@@ -4,7 +4,18 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const src = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8');
-const number = (src.match(/whatsappNumber:\s*'(\d+)'/) || [])[1] ?? null;
+// Accepts single or double quotes, an optional leading +, and spaces or dashes inside the number.
+const rawNumber = (src.match(/whatsappNumber:\s*(['"])([^'"]*)\1/) || [])[2] ?? null;
+const number = rawNumber ? rawNumber.replace(/[^\d]/g, '') || null : null;
+
+// Decode HTML entities an attribute may carry (&amp;, &#39;, &#x27;, &quot;).
+const decodeEntities = (s) =>
+  s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&amp;', '&');
 
 const expected = {
   visit: [
@@ -21,7 +32,7 @@ const expected = {
   ].join('\n'),
 };
 
-const hrefs = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
+const hrefs = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g)].map((m) => decodeEntities(m[1]));
 let failed = 0;
 const seen = { visit: 0, partner: 0 };
 for (const href of hrefs) {

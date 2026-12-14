@@ -44,7 +44,7 @@ const year = new Date().getFullYear();
     margin-top: 3rem; padding-block: 1.5rem calc(2rem + var(--bar-h)); display: grid; gap: 0.75rem;
     border-top: 1px solid rgb(246 241 228 / 0.15); color: rgb(246 241 228 / 0.72);
   }
-  .footer__base strong, .footer__base a { color: #f3bfa9; }
+  .footer__base strong, .footer .footer__base a:not(.btn) { color: #f3bfa9; }
   @media (min-width: 48rem) { .footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   @media (min-width: 64rem) { .footer__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

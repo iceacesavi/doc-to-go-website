@@ -34,6 +34,11 @@ import WaIcon from './WaIcon.astro';
     };
     watchStrip();
     window.addEventListener('resize', watchStrip);
+    // Re-measure if the bar itself changes height (web font swap, text wrap) without a window resize.
+    let lastH = bar.offsetHeight;
+    new ResizeObserver(() => {
+      if (bar.offsetHeight !== lastH) { lastH = bar.offsetHeight; watchStrip(); }
+    }).observe(bar);
   }
 </script>
 <style>
