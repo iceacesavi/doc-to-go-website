@@ -5,7 +5,12 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 const src = readFileSync(new URL('../src/config/site.ts', import.meta.url), 'utf8');
 // Accepts single or double quotes, an optional leading +, and spaces or dashes inside the number.
-const rawNumber = (src.match(/whatsappNumber:\s*(['"])([^'"]*)\1/) || [])[2] ?? null;
+const numberMatch = src.match(/whatsappNumber:\s*(['"])([^'"]*)\1/);
+if (!numberMatch && !/whatsappNumber:\s*null\b/.test(src)) {
+  console.log('FAIL  whatsappNumber in src/config/site.ts must be a plain quoted string (or null), so this check can read it.');
+  process.exit(1);
+}
+const rawNumber = numberMatch ? numberMatch[2] : null;
 const number = rawNumber ? rawNumber.replace(/[^\d]/g, '') || null : null;
 
 // Decode HTML entities an attribute may carry (&amp;, &#39;, &#x27;, &quot;).
@@ -32,7 +37,7 @@ const expected = {
   ].join('\n'),
 };
 
-const hrefs = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g)].map((m) => decodeEntities(m[1]));
+const hrefs = [...html.matchAll(/href=(["'])(https:\/\/wa\.me\/.*?)\1/g)].map((m) => decodeEntities(m[2]));
 let failed = 0;
 const seen = { visit: 0, partner: 0 };
 for (const href of hrefs) {

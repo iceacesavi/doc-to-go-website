@@ -14,7 +14,8 @@ const label: Record<string, { anchor: 'start' | 'middle' | 'end'; dx: number; dy
   Babati: { anchor: 'start', dx: 28, dy: -6 },
 };
 const towns = coverage.map((c) => ({ ...c, x: x(c.lon), y: y(c.lat), ...label[c.town] }));
-const hub = towns.find((t) => t.town === 'Arusha')!;
+// Routes fan out from Arusha; if it's ever missing from the config, the map just draws no routes.
+const hub = towns.find((t) => t.town === 'Arusha');
 ---
 <section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title" style={`--contours: url(${contoursUrl})`}>
   <div class="wrap coverage__grid">
@@ -35,7 +36,7 @@ const hub = towns.find((t) => t.town === 'Arusha')!;
     <figure class="coverage__map" aria-hidden="true">
       <svg viewBox={`0 0 ${W} ${H}`}>
         <g class="map__roads">
-          {towns.filter((t) => t !== hub).map((t) => <line x1={hub.x} y1={hub.y} x2={t.x} y2={t.y} />)}
+          {hub && towns.filter((t) => t !== hub).map((t) => <line x1={hub.x} y1={hub.y} x2={t.x} y2={t.y} />)}
         </g>
         {towns.map((t) => (
           <g class={`town town--${t.status}`}>
