@@ -3,9 +3,9 @@ import { coverage, links, site, statusText, whatsappDisplay } from '../config/si
 import Wordmark from './Wordmark.astro';
 const year = new Date().getFullYear();
 ---
-<footer class="footer on-dark">
+<footer class="footer on-dark" data-hides-bar>
   <div class="wrap footer__grid">
-    <div class="footer__brand" data-hides-bar>
+    <div class="footer__brand">
       <Wordmark light />
       <p>Private doctor visits at homes, hotels and lodges in northern Tanzania.</p>
       <a class="btn btn--gold footer__cta" href={links.visit} target="_blank" rel="noopener">Request a visit on WhatsApp</a>

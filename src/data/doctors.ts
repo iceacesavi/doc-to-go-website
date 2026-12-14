@@ -66,7 +66,7 @@ export const publishedDoctors = doctors
 
 /** "Dr. Munna Warsama" -> "MW" */
 export function initials(name: string): string {
-  const words = name.replace(/^(Doctor|Dr|Professor|Prof|Mr|Mrs|Ms)\.?\s+/i, '').split(/\s+/).filter(Boolean);
+  const words = name.replace(/^(Doctor|Dr|Professor|Prof|Mr|Mrs|Ms)(\.\s*|\s+)/i, '').split(/\s+/).filter(Boolean);
   const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
   return picked.map((w) => w[0].toUpperCase()).join('');
 }

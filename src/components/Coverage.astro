@@ -33,8 +33,9 @@ const hub = towns.find((t) => t.town === 'Arusha');
       <p class="coverage__note">Staying somewhere else? Send your location on WhatsApp and we’ll tell you whether a visit is possible.</p>
     </div>
 
-    <figure class="coverage__map" aria-hidden="true">
-      <svg viewBox={`0 0 ${W} ${H}`}>
+    <figure class="coverage__map">
+      {/* The list above carries the same towns for screen readers; only the drawing is hidden. */}
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
         <g class="map__roads">
           {hub && towns.filter((t) => t !== hub).map((t) => <line x1={hub.x} y1={hub.y} x2={t.x} y2={t.y} />)}
         </g>
