@@ -33,7 +33,7 @@ const year = new Date().getFullYear();
 </footer>
 <style>
   .footer { background: var(--green-deep); color: rgb(246 241 228 / 0.85); padding-top: clamp(3.5rem, 7vw, 5rem); font-size: var(--step--1); }
-  .footer a { color: var(--ivory); }
+  .footer a:not(.btn) { color: var(--ivory); }
   .footer__grid { display: grid; gap: 2.5rem; }
   .footer__brand { display: grid; gap: 1rem; justify-items: start; }
   .footer__cta { margin-top: 0.5rem; }
