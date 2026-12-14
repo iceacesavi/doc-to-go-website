@@ -13,14 +13,16 @@
 import type { ImageMetadata } from 'astro';
 import munnaPhoto from '../assets/doctors/munna-warsama.png';
 
-export interface Doctor {
+/** A photo always comes with its description for screen readers. */
+type Photo =
+  | { photo: ImageMetadata; photoAlt: string }
+  | { photo?: undefined; photoAlt?: undefined };
+
+export type Doctor = Photo & {
   /** Display name, including the title. */
   name: string;
   /** e.g. "General practitioner". */
   role: string;
-  photo?: ImageMetadata;
-  /** Describe the photo for screen readers. Required when `photo` is set. */
-  photoAlt?: string;
   /** Short approved biography, one or two sentences. */
   bio?: string;
   /** Approved qualifications, registration and languages, one per line. */
@@ -29,7 +31,7 @@ export interface Doctor {
   order: number;
   /** Only `true` appears on the page. */
   published: boolean;
-}
+};
 
 export const doctors: Doctor[] = [
   {

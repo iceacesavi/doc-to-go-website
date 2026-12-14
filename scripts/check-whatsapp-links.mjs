@@ -21,17 +21,18 @@ const expected = {
   ].join('\n'),
 };
 
-const hrefs = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"?]*\?text=[^"]*)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
+const hrefs = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]*)"/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 let failed = 0;
 const seen = { visit: 0, partner: 0 };
 for (const href of hrefs) {
   const url = new URL(href);
   const text = url.searchParams.get('text');
-  const kind = Object.entries(expected).find(([, t]) => t === text)?.[0];
+  // A link with no text is the plain "message us" contact link; only its number is checked.
+  const kind = text === null ? 'contact' : Object.entries(expected).find(([, t]) => t === text)?.[0];
   const path = url.pathname.replace(/\//g, '');
   const pathOk = number ? path === number : path === '';
   const ok = kind && pathOk && url.hostname === 'wa.me' && !/[^\d]/.test(path);
-  if (kind) seen[kind]++;
+  if (kind && kind in seen) seen[kind]++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${kind ?? 'unknown'}  ${href.slice(0, 70)}…`);
   if (!ok) failed++;
 }

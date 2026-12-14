@@ -12,17 +12,28 @@ import WaIcon from './WaIcon.astro';
   // so it never duplicates a button or covers profile details.
   const bar = document.querySelector<HTMLElement>('[data-mbar]');
   // Buttons hide it whenever they're on screen; [data-hides-bar="under"] (doctor profiles)
-  // only while it reaches the strip at the bottom where the bar sits.
+  // only while they reach the strip at the bottom where the bar sits.
   if (bar && 'IntersectionObserver' in window) {
     const onScreen = new Set<Element>();
     const update = (entries: IntersectionObserverEntry[]) => {
       for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
       bar.classList.toggle('is-hidden', onScreen.size > 0);
     };
+    const els = [...document.querySelectorAll<HTMLElement>('[data-hides-bar]')];
+    const under = els.filter((el) => el.dataset.hidesBar === 'under');
     const anywhere = new IntersectionObserver(update);
-    const strip = new IntersectionObserver(update, { rootMargin: '-91% 0px 0px 0px' });
-    document.querySelectorAll<HTMLElement>('[data-hides-bar]').forEach((el) =>
-      (el.dataset.hidesBar === 'under' ? strip : anywhere).observe(el));
+    els.filter((el) => !under.includes(el)).forEach((el) => anywhere.observe(el));
+    // The strip is measured in pixels from the bar's own height, so it fits short landscape screens too.
+    let strip: IntersectionObserver | undefined;
+    const watchStrip = () => {
+      strip?.disconnect();
+      under.forEach((el) => onScreen.delete(el));
+      const top = Math.max(0, window.innerHeight - bar.offsetHeight - 16);
+      strip = new IntersectionObserver(update, { rootMargin: `-${top}px 0px 0px 0px` });
+      under.forEach((el) => strip!.observe(el));
+    };
+    watchStrip();
+    window.addEventListener('resize', watchStrip);
   }
 </script>
 <style>

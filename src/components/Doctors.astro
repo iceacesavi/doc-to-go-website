@@ -19,12 +19,12 @@ const single = publishedDoctors.length === 1;
                   fallbackFormat="jpg"
                   widths={[320, 480, 720]}
                   sizes={single ? '(min-width: 48rem) 22rem, 90vw' : '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, 90vw'}
-                  alt={d.photoAlt ?? ''}
+                  alt={d.photoAlt}
                   loading="lazy"
                   decoding="async"
                 />
               ) : (
-                <div class="doctor__initials" role="img" aria-label={`${d.name}, no photo yet`}>
+                <div class="doctor__initials" aria-hidden="true">
                   <span>{initials(d.name)}</span>
                 </div>
               )}
