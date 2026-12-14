@@ -1,142 +1,103 @@
 ---
-import { Picture } from 'astro:assets';
-import portrait from '../assets/dr-munna-portrait.png';
-import markUrl from '../assets/mark.svg?url';
 import contoursUrl from '../assets/contours.svg?url';
 import { links, site } from '../config/site';
 import WaIcon from './WaIcon.astro';
-import Emergency from './Emergency.astro';
-import Todo from './Todo.astro';
 ---
 <section class="hero on-dark" aria-labelledby="hero-title" style={`--contours: url(${contoursUrl})`}>
   <div class="wrap hero__grid">
     <div class="hero__text">
-      <h1 id="hero-title">A doctor who comes to&nbsp;you.</h1>
-      <p class="lede hero__lede">
-        {site.doctorName} is a general practitioner offering private visits at your home, hotel or lodge
-        across Arusha and Karatu, with Moshi and Babati by arrangement.
+      <h1 id="hero-title">The doctor that comes to&nbsp;you.</h1>
+      <p class="hero__lede">
+        Private doctor visits at your home, hotel or lodge in Arusha and Karatu. Moshi visits are subject to
+        availability, and Babati visits can be arranged in advance.
       </p>
-      <div class="hero__ctas" id="hero-ctas">
-        <a class="btn btn--gold" href={links.patient} target="_blank" rel="noopener" data-cta="patient">
+      <div class="hero__ctas" data-hides-bar>
+        <a class="btn btn--gold" href={links.visit} target="_blank" rel="noopener">
           <WaIcon /> Request a visit on WhatsApp
         </a>
-        <a class="btn btn--glass" href={links.partner} target="_blank" rel="noopener" data-cta="partner">
-          Hotel or tour partner enquiry
-        </a>
+        <a class="btn btn--glass" href="#coverage">Check coverage</a>
       </div>
-      <p class="hero__fine">{site.hours && <Fragment>Visits {site.hours}. </Fragment>}Availability and price are confirmed by message before every visit.</p>
-      <Emergency />
+      <p class="hero__partner">Booking for a guest? <a href="#partners">Hotel, lodge and tour operator enquiries</a></p>
+      <p class="hero__emergency">Not an emergency service. In an emergency, call <a href={`tel:${site.emergencyNumber}`}>{site.emergencyNumber}</a>.</p>
     </div>
 
-    <figure class="hero__figure">
-      <div class="hero__mark" data-mark3d>
-        <img class="hero__mark-static" src={markUrl} alt="" width="200" height="200" decoding="async" />
-      </div>
-      <Picture
-        src={portrait}
-        formats={['avif', 'webp']}
-        fallbackFormat="jpg"
-        widths={[360, 540, 720, 960]}
-        sizes="(min-width: 60rem) 34rem, 90vw"
-        alt={`${site.doctorName} in a white coat with a stethoscope, smiling`}
-        class="hero__photo"
-        loading="eager"
-        fetchpriority="high"
-      />
-      {!site.photosApproved && <figcaption><Todo label="photo approved by Dr. Munna" /></figcaption>}
-    </figure>
+    <div class="hero__art" aria-hidden="true">
+      <svg viewBox="0 0 560 440" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Low sun and the highlands on the horizon -->
+        <circle class="art-sun" cx="400" cy="120" r="46" />
+        <path class="art-faint" d="M20 236 L120 170 L168 196 L262 104 L300 128 L322 116 L408 186 L452 168 L540 236" />
+        <path class="art-faint" d="M262 104 L282 124 L294 116 L306 130 L322 116" />
+        <path class="art-faint" d="M20 262 C 140 250, 260 270, 540 252" />
+        <path class="art-faint" d="M20 288 C 160 300, 300 280, 540 292" />
+        <!-- Flat-topped acacia -->
+        <path class="art-line" d="M200 304 V 276 M200 286 L 188 272 M200 282 L 214 270" />
+        <path class="art-line" d="M160 270 C 170 256, 230 256, 240 270 C 218 276, 182 276, 160 270 Z" />
+        <!-- A home -->
+        <path class="art-line" d="M64 352 L112 312 L160 352" />
+        <path class="art-line" d="M74 344 V 392 H 150 V 344" />
+        <path class="art-line" d="M102 392 V 366 H 122 V 392" />
+        <!-- A lodge with a thatched roof -->
+        <path class="art-line" d="M318 318 L408 232 L498 318 Z" />
+        <path class="art-faint" d="M348 290 L408 232 M372 318 L408 270 M444 318 L408 270 M468 290 L408 232" />
+        <path class="art-line" d="M336 318 V 392 H 480 V 318" />
+        <rect class="art-door" x="392" y="340" width="32" height="52" rx="3" />
+        <path class="art-line" d="M350 340 H 374 V 362 H 350 Z M442 340 H 466 V 362 H 442 Z" />
+        <!-- The road to the door -->
+        <path class="art-road" d="M20 432 C 110 424, 170 404, 232 404 S 360 408, 408 392" />
+        <!-- Doctor's bag arriving -->
+        <g class="art-bag" transform="translate(222 350)">
+          <path d="M18 10 V 4 a4 4 0 0 1 4-4 h16 a4 4 0 0 1 4 4 V 10" />
+          <rect x="0" y="10" width="60" height="42" rx="8" />
+          <path d="M30 20 V 42 M19 31 H 41" stroke-width="5" />
+        </g>
+      </svg>
+    </div>
   </div>
 </section>
-
-<script>
-  // Load the 3D mark only on wide screens with WebGL, no reduced-motion and no data saver.
-  const host = document.querySelector<HTMLElement>('[data-mark3d]');
-  const wide = window.matchMedia('(min-width: 48rem)').matches;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  const hasWebGL = (() => {
-    try {
-      const c = document.createElement('canvas');
-      return !!(c.getContext('webgl2') || c.getContext('webgl'));
-    } catch { return false; }
-  })();
-  if (host && wide && !still && !saveData && hasWebGL) {
-    const start = () => import('../scripts/mark3d').then((m) => m.mountMark(host)).catch(() => {});
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
-  }
-</script>
 
 <style>
   .hero {
     position: relative;
-    padding-block: 6.5rem var(--section);
+    padding-block: 6rem clamp(3rem, 7vw, 6rem);
     overflow-x: clip;
     color: var(--ivory);
     background:
-      radial-gradient(60rem 40rem at 85% 10%, rgb(221 183 126 / 0.28), transparent 60%),
-      radial-gradient(50rem 36rem at 0% 100%, rgb(35 102 79 / 0.55), transparent 65%),
       linear-gradient(160deg, #134a3a 0%, var(--green) 45%, var(--green-deep) 100%);
   }
-  /* Topographic contours: the highlands the visits cross */
+  /* Topographic contours */
   .hero::before {
     content: '';
     position: absolute; inset: 0;
     background: var(--contours) center / cover no-repeat;
-    opacity: 0.16;
+    opacity: 0.14;
     pointer-events: none;
   }
-  .hero__grid { position: relative; }
-  .hero h1 { color: var(--ivory); }
-  .hero__lede { color: rgb(247 241 227 / 0.84); }
-  .hero__fine { color: rgb(247 241 227 / 0.72); }
-  .hero__grid { display: grid; gap: 2rem; align-items: center; }
-  .hero__text { display: grid; gap: 1.5rem; justify-items: start; }
-  .hero__lede { max-width: 34ch; }
-  .hero h1 { text-shadow: 0 2px 30px rgb(0 0 0 / 0.25); }
-  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero__fine { font-size: var(--step--1); margin-top: -0.5rem; }
+  .hero__grid { position: relative; display: grid; gap: 2.5rem; align-items: center; }
+  .hero__text { display: grid; gap: 1.25rem; justify-items: start; }
+  .hero h1 { color: var(--ivory); font-size: var(--step-4); max-width: 12ch; overflow-wrap: break-word; min-width: 0; }
+  .hero__lede { font-size: var(--step-1); line-height: 1.5; color: rgb(247 241 227 / 0.88); max-width: 40ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
+  .hero__text p + p { margin-top: 0; }
+  .hero__partner, .hero__emergency { font-size: var(--step--1); color: rgb(247 241 227 / 0.8); }
+  .hero__partner a { color: var(--gold); font-weight: 650; }
+  .hero__emergency a { color: #f3bfa9; font-weight: 700; }
 
-  .hero__figure { position: relative; margin: 0; order: -1; isolation: isolate; }
-  .hero__photo, .hero__figure :global(picture img) {
-    width: 100%;
-    aspect-ratio: 4 / 3.4;
-    object-fit: cover;
-    object-position: 50% 12%;
-    border-radius: calc(var(--radius) * 1.6);
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 30px 60px -24px rgb(0 0 0 / 0.65);
-  }
-  .hero__figure figcaption { margin-top: 0.6rem; font-size: var(--step--1); }
-
-  .hero__mark {
-    position: absolute;
-    z-index: 2;
-    width: 26%;
-    aspect-ratio: 1;
-    right: -3%;
-    top: -7%;
-    pointer-events: none;
-    filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35));
-  }
-  .hero__mark-static, .hero__mark :global(canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* Crossfade from the still mark to the live one; a light blur bridges the two states */
-  .hero__mark :global(canvas) { opacity: 0; filter: blur(3px); transition: opacity 400ms var(--ease-out), filter 400ms var(--ease-out); }
-  .hero__mark:global(.is-live) :global(canvas) { opacity: 1; filter: none; }
-  .hero__mark-static { transition: opacity 400ms var(--ease-out); }
-  .hero__mark:global(.is-live) .hero__mark-static { opacity: 0; }
+  .hero__art svg { width: 100%; height: auto; max-height: 22rem; margin-inline: auto; display: block; }
+  .art-faint { stroke: rgb(247 241 227 / 0.4); stroke-width: 1.5; }
+  .art-sun { fill: rgb(232 196 140 / 0.14); stroke: rgb(232 196 140 / 0.5); stroke-width: 1.5; }
+  .art-line { stroke: rgb(247 241 227 / 0.92); stroke-width: 2.5; }
+  .art-door { fill: rgb(232 196 140 / 0.22); stroke: var(--gold); stroke-width: 2.25; }
+  .art-road { stroke: var(--gold); stroke-width: 2.5; stroke-dasharray: 2 10; }
+  .art-bag { stroke: var(--gold); stroke-width: 2.5; fill: rgb(10 42 33 / 0.85); }
+  .art-bag path:last-child { stroke: var(--gold); }
 
   @media (max-width: 47.99rem) {
-    /* On phones the photo comes first: keep the face and shoulders, not the full coat */
-    .hero__photo, .hero__figure :global(picture img) { aspect-ratio: 5 / 4; object-position: 50% 14%; }
+    /* Phones: headline and booking button first, a shorter picture after them */
+    .hero__art svg { max-height: 13rem; }
   }
-
-  @media (min-width: 60rem) {
-    .hero__grid { grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 5rem); }
-    .hero { padding-top: 8rem; }
-    .hero__figure { order: 0; padding: 1.5rem 0 0 0; }
-    .hero__photo, .hero__figure :global(picture img) { aspect-ratio: 4 / 5; object-position: 50% 20%; }
-    .hero__mark { width: 42%; right: auto; left: -17%; top: 0.5rem; }
+  @media (min-width: 64rem) {
+    .hero { padding-top: 8.5rem; }
+    .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); }
+    .hero__art svg { max-height: none; }
   }
 </style>

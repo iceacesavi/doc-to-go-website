@@ -1,92 +1,68 @@
 /**
- * Every fact shown on the site lives here.
+ * Service-wide facts shown on the page. Doctors live in `src/data/doctors.ts`.
  *
- * A value of `null` means Dr. Munna has not supplied or approved it yet.
- * The page renders a visible "[To confirm: …]" tag in its place, so nothing
- * unapproved is ever published by accident. Replace `null` with the approved
- * text to publish it.
+ * Only put approved information here. Anything not approved yet (hours, fees,
+ * response times) is left out of the page entirely rather than shown as a placeholder.
  */
 
-export type Maybe<T> = T | null;
-
 export const site = {
-  /** Display name used in headings and WhatsApp messages. */
-  doctorName: 'Dr. Munna',
-  /** Full legal name as registered. */
-  fullName: 'Dr. Munna Warsama' as Maybe<string>,
-  brand: 'DOC TO GO',
+  brand: 'Dr. To Go',
+
+  /** WhatsApp number in international format, digits only, no "+" or spaces. */
+  whatsappNumber: '255786365754',
+  email: 'munna@doctogo.co.tz',
 
   /**
-   * WhatsApp number in international format, digits only, no "+" or spaces.
-   * Example shape: 2557XXXXXXXX. While null, links open WhatsApp with the
-   * message prefilled and the user picks the contact themselves.
-   */
-  whatsappNumber: '255786365754' as Maybe<string>,
-  email: 'munna@doctogo.co.tz' as Maybe<string>,
-
-  credentials: {
-    qualification: 'MBChB' as Maybe<string>,
-    registration: 'Medical Council of Tanganyika, MCT20241195' as Maybe<string>,
-    yearsInPractice: '3 years' as Maybe<string>,
-    languages: 'English and Swahili' as Maybe<string>,
-  },
-
-  /** Short first-person or third-person bio approved by Dr. Munna. */
-  bio: null as Maybe<string>,
-
-  /** Service hours, e.g. "Mon–Sat, 08:00–20:00". */
-  hours: '24 hours a day, 7 days a week' as Maybe<string>,
-
-  /** Approved list of services. While null, a placeholder is shown. */
-  services: null as Maybe<string[]>,
-
-  /** How the doctor network works, approved wording. */
-  networkDetails: null as Maybe<string>,
-
-  /** Partnership terms or what partners receive, approved wording. */
-  partnerTerms: null as Maybe<string>,
-
-  /**
-   * Emergency number. Source: UK FCDO travel advice for Tanzania,
-   * "Call 112 and ask for an ambulance" (gov.uk/foreign-travel-advice/tanzania/health,
-   * checked December 2026). Confirm with Dr. Munna before launch.
+   * Emergency number. Sources, checked 14 December 2026:
+   * UK FCDO travel advice for Tanzania, "Call 112 and ask for an ambulance"
+   * (gov.uk/foreign-travel-advice/tanzania/health), and Australian Smartraveller,
+   * "Medical emergencies: Call 112 or go to the hospital" (smartraveller.gov.au).
    */
   emergencyNumber: '112',
-
-  /** Set to true once Dr. Munna has approved the portrait photos for publication. */
-  photosApproved: true,
 };
 
-export const coverage = [
-  { town: 'Arusha', tier: 'core', note: 'Core area' },
-  { town: 'Karatu', tier: 'core', note: 'Core area' },
-  { town: 'Moshi', tier: 'availability', note: 'Subject to availability' },
-  { town: 'Babati', tier: 'advance', note: 'By advance appointment only' },
-] as const;
+/** Same four towns and statuses drive the coverage graphic and the text list. */
+export const statusText = {
+  core: 'Core service area',
+  availability: 'Subject to availability',
+  advance: 'By advance appointment',
+} as const;
+
+export type CoverageStatus = keyof typeof statusText;
+
+export const coverage: { town: string; status: CoverageStatus; lat: number; lon: number }[] = [
+  { town: 'Arusha', status: 'core', lat: -3.387, lon: 36.683 },
+  { town: 'Karatu', status: 'core', lat: -3.338, lon: 35.674 },
+  { town: 'Moshi', status: 'availability', lat: -3.335, lon: 37.34 },
+  { town: 'Babati', status: 'advance', lat: -4.212, lon: 35.748 },
+];
 
 /* ---------- WhatsApp ---------- */
 
+/** Prefilled messages. They ask for logistics only, never health details. */
 export const messages = {
-  patient: [
-    `Hello ${site.doctorName}, I'd like to request a visit.`,
-    'Location (home, hotel or lodge): ',
-    'Area/town: ',
-    'Preferred date and time: ',
-    'Number of people to be seen: ',
+  visit: [
+    "Hello Dr. To Go, I'd like to request a private doctor visit.",
+    'Area or town: ',
+    'Location type (home, hotel or lodge): ',
+    'Preferred date or time: ',
   ].join('\n'),
   partner: [
-    `Hello ${site.doctorName}, I'm contacting you from ___ (hotel / lodge / tour operator / concierge) in ___.`,
-    "We'd like to discuss doctor visits for our guests.",
-    'Best contact person: ',
+    "Hello Dr. To Go, I'm writing from a hotel, lodge or tour operator.",
+    'Company or property name: ',
+    'Area or town: ',
+    "We'd like to arrange private doctor visits for our guests. Best contact person: ",
   ].join('\n'),
 };
 
 export function whatsappLink(text: string): string {
-  const base = site.whatsappNumber ? `https://wa.me/${site.whatsappNumber}` : 'https://wa.me/';
-  return `${base}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
 export const links = {
-  patient: whatsappLink(messages.patient),
+  visit: whatsappLink(messages.visit),
   partner: whatsappLink(messages.partner),
 };
+
+/** "+255 786 365 754" */
+export const whatsappDisplay = `+${site.whatsappNumber}`.replace(/^\+(\d{3})(\d{3})(\d{3})(\d+)$/, '+$1 $2 $3 $4');

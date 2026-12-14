@@ -1,50 +1,50 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo-stacked.png';
-import { links, site } from '../config/site';
-import Value from './Value.astro';
-import Emergency from './Emergency.astro';
+import { coverage, links, site, statusText, whatsappDisplay } from '../config/site';
+import Wordmark from './Wordmark.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="footer on-dark">
   <div class="wrap footer__grid">
-    <div class="footer__brand">
-      <div class="footer__logo"><Image src={logo} alt={site.brand} width={140} densities={[1, 2]} /></div>
-      <p>Private GP visits at home, hotels and lodges in northern Tanzania.</p>
+    <div class="footer__brand" data-hides-bar>
+      <Wordmark light />
+      <p>Private doctor visits at homes, hotels and lodges in northern Tanzania.</p>
+      <a class="btn btn--gold footer__cta" href={links.visit} target="_blank" rel="noopener">Request a visit on WhatsApp</a>
     </div>
     <div>
       <h2 class="footer__h">Contact</h2>
       <ul class="footer__list">
-        <li><a href={links.patient} target="_blank" rel="noopener">Request a visit on WhatsApp</a></li>
-        <li><a href={links.partner} target="_blank" rel="noopener">Partnership enquiry on WhatsApp</a></li>
-        <li>WhatsApp: <Value value={site.whatsappNumber ? `+${site.whatsappNumber}`.replace(/^\+(\d{3})(\d{3})(\d{3})(\d+)$/, "+$1 $2 $3 $4") : null} label="WhatsApp number" /></li>
-        <li>Email: {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <Value value={null} label="email address" />}</li>
+        <li><a href={links.partner} target="_blank" rel="noopener">Partner enquiry on WhatsApp</a></li>
+        <li>WhatsApp <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noopener">{whatsappDisplay}</a></li>
+        <li>Email <a href={`mailto:${site.email}`}>{site.email}</a></li>
       </ul>
     </div>
     <div>
-      <h2 class="footer__h">Service hours</h2>
-      <p><Value value={site.hours} label="service hours" /></p>
-      <h2 class="footer__h footer__h--gap">Coverage</h2>
-      <p>Arusha and Karatu. Moshi subject to availability. Babati by advance appointment only.</p>
+      <h2 class="footer__h">Where we visit</h2>
+      <ul class="footer__list">
+        {coverage.map((c) => <li>{c.town}: {statusText[c.status].toLowerCase()}</li>)}
+      </ul>
     </div>
-    <div class="footer__emergency"><Emergency /></div>
   </div>
   <div class="wrap footer__base">
-    <p>© {year} {site.brand}. Availability and fees are confirmed by message before each visit.</p>
+    <p><strong>Not an emergency service.</strong> In a medical emergency, call <a href={`tel:${site.emergencyNumber}`}>{site.emergencyNumber}</a> and ask for an ambulance, or go to the nearest hospital.</p>
+    <p>Privacy: this site has no forms, cookies or tracking. Booking messages go through WhatsApp. Please share health details only with the doctor once your visit is confirmed.</p>
+    <p>© {year} {site.brand}</p>
   </div>
 </footer>
 <style>
-  .footer { background: var(--green-deep); color: rgb(246 241 228 / 0.85); padding-top: clamp(3.5rem, 7vw, 5.5rem); font-size: var(--step--1); }
+  .footer { background: var(--green-deep); color: rgb(246 241 228 / 0.85); padding-top: clamp(3.5rem, 7vw, 5rem); font-size: var(--step--1); }
   .footer a { color: var(--ivory); }
   .footer__grid { display: grid; gap: 2.5rem; }
-  .footer__logo { background: var(--ivory); border-radius: var(--radius); padding: 1rem; width: fit-content; margin-bottom: 1rem; }
-  .footer__logo :global(img) { width: 110px; }
+  .footer__brand { display: grid; gap: 1rem; justify-items: start; }
+  .footer__cta { margin-top: 0.5rem; }
   .footer__h { font-size: var(--step-0); font-stretch: 85%; font-weight: 750; color: var(--ivory); margin-bottom: 0.75rem; line-height: 1.3; }
-  .footer__h--gap { margin-top: 1.75rem; }
-  .footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-  .footer__list a { display: inline-flex; align-items: center; min-height: 44px; }
-  .footer__emergency { grid-column: 1 / -1; }
-  .footer__base { margin-top: 3rem; padding-block: 1.5rem calc(1.5rem + var(--bar-h)); border-top: 1px solid rgb(246 241 228 / 0.15); color: rgb(246 241 228 / 0.6); }
-  @media (min-width: 48rem) { .footer__grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 64rem) { .footer__grid { grid-template-columns: 1.2fr 1fr 1fr; } }
+  .footer__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+  .footer__list li { min-height: 2.75rem; display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; }
+  .footer__base {
+    margin-top: 3rem; padding-block: 1.5rem calc(2rem + var(--bar-h)); display: grid; gap: 0.75rem;
+    border-top: 1px solid rgb(246 241 228 / 0.15); color: rgb(246 241 228 / 0.72);
+  }
+  .footer__base strong, .footer__base a { color: #f3bfa9; }
+  @media (min-width: 48rem) { .footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (min-width: 64rem) { .footer__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

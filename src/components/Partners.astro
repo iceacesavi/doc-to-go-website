@@ -1,44 +1,28 @@
 ---
-import { links, site } from '../config/site';
-import Todo from './Todo.astro';
+import { links } from '../config/site';
 import WaIcon from './WaIcon.astro';
 ---
-<section class="section partners" id="partners" aria-labelledby="partners-title" data-partners>
-  <div class="wrap">
-    <div class="partners__panel">
+<section class="section partners" id="partners" aria-labelledby="partners-title">
+  <div class="wrap partners__grid">
+    <div>
       <h2 id="partners-title">For hotels, lodges and tour operators</h2>
-      <p class="lede">Give your guests a doctor they can see without leaving the property. Concierge teams, lodge managers and tour operators can arrange visits directly with {site.doctorName} over WhatsApp.</p>
-      <ul class="partners__points">
-        <li>One direct contact when a guest feels unwell</li>
-        <li>Visits at your property within the coverage area</li>
-        <li>Availability and fees confirmed for each visit</li>
-      </ul>
-      {site.partnerTerms ? <p>{site.partnerTerms}</p> : <Todo block label="partnership terms, e.g. referral arrangements or invoicing" />}
-      <a class="btn btn--gold" href={links.partner} target="_blank" rel="noopener" data-cta="partner"><WaIcon /> Start a partnership enquiry</a>
+      <p class="lede">When a guest feels unwell, a concierge, lodge manager or tour operator can request a private doctor visit for them, at your property or where they’re staying.</p>
+    </div>
+    <div class="partners__how" data-hides-bar>
+      <p>Send your property or company name and where the guest is staying. We confirm availability and the fee with you or the guest before the visit. The guest’s health details stay between the guest and the doctor.</p>
+      <a class="btn btn--primary" href={links.partner} target="_blank" rel="noopener"><WaIcon /> Partner enquiry on WhatsApp</a>
+      <p class="partners__fine">This opens a separate message for partners, so we know you’re booking on a guest’s behalf.</p>
     </div>
   </div>
 </section>
 <style>
-  .partners__panel {
-    background:
-      radial-gradient(40rem 24rem at 100% 0%, rgb(221 183 126 / 0.22), transparent 60%),
-      linear-gradient(150deg, #134a3a 0%, var(--green-deep) 100%);
-    color: var(--ivory);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 40px 80px -40px rgb(10 42 33 / 0.8);
-    border-radius: calc(var(--radius) * 1.5);
-    padding: clamp(2rem, 6vw, 4.5rem);
-    display: grid;
-    gap: 1.5rem;
-    justify-items: start;
+  .partners { background: var(--ivory); }
+  .partners__grid { display: grid; gap: 2rem; }
+  .partners h2 { margin-bottom: 1.25rem; max-width: 16ch; }
+  .partners__how { display: grid; gap: 1.5rem; justify-items: start; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: var(--radius); background: var(--ivory-deep); }
+  .partners__how p { color: var(--ink-soft); }
+  .partners__fine { font-size: var(--step--1); color: var(--ink-soft); }
+  @media (min-width: 64rem) {
+    .partners__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
   }
-  .partners__panel h2 { color: var(--ivory); max-width: 16ch; }
-  .partners__panel .lede { color: rgb(246 241 228 / 0.85); }
-  .partners__points { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.6rem; }
-  .partners__points li { padding-left: 1.6rem; position: relative; }
-  .partners__points li::before {
-    content: ''; position: absolute; left: 0; top: 0.55em;
-    width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--bronze-light);
-    clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
-  }
-  .partners__panel :global(.todo) { color: var(--bronze-light); border-color: var(--bronze-light); background: rgb(210 176 126 / 0.12); }
 </style>

@@ -31,7 +31,9 @@
   --measure: 62ch;
   --radius: 14px;
 
-  --bar-h: 0px; /* height of mobile booking bar, set below */
+  --line: rgb(15 59 46 / 0.14);
+  --line-strong: rgb(15 59 46 / 0.24);
+  --bar-h: 0px; /* room kept under the footer for the phone booking bar */
 
   /* Motion (curves from the review-animations standards) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -47,7 +49,15 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Anchor jumps land below the floating header */
   scroll-padding-top: 1rem;
+}
+html, body { overflow-x: clip; }
+@media (max-width: 63.99rem) {
+  :root { --bar-h: calc(3.75rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 64rem) {
+  html { scroll-padding-top: 6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -168,7 +178,7 @@ a:hover { text-decoration-thickness: 2px; }
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     inset 0 -3px 8px rgb(122 84 40 / 0.35),
-    0 12px 32px -10px rgb(232 196 140 / 0.55);
+    0 10px 24px -12px rgb(0 0 0 / 0.45);
 }
 .btn--glass {
   color: var(--ivory);
@@ -182,15 +192,6 @@ a:hover { text-decoration-thickness: 2px; }
     0 8px 24px -12px rgb(0 0 0 / 0.5);
 }
 .btn--glass::before { background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)); }
-.btn--secondary {
-  color: var(--green);
-  background: rgb(255 255 255 / 0.55);
-  border-color: rgb(15 59 46 / 0.35);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 6px 18px -10px rgb(15 59 46 / 0.45);
-}
-.btn--light { background: var(--ivory); color: var(--green-deep); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgb(122 84 40 / 0.18), 0 10px 28px -12px rgb(0 0 0 / 0.5); }
 /* Hover only for real pointers: touch fires false hovers on tap */
 @media (hover: hover) and (pointer: fine) {
   .btn { transition: transform 160ms var(--ease-out), filter 150ms ease, background-color 150ms ease; }
@@ -201,41 +202,7 @@ a:hover { text-decoration-thickness: 2px; }
   .btn, .btn:active { transform: none; }
 }
 
-/* ---------- Placeholders for unconfirmed facts ---------- */
-
-.todo {
-  display: inline;
-  padding: 0.05em 0.4em;
-  border: 1.5px dashed var(--bronze);
-  border-radius: 6px;
-  background: rgb(156 116 68 / 0.1);
-  color: var(--bronze-ink);
-  font-size: 0.92em;
-  font-weight: 600;
-  font-stretch: 90%;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+/* Very narrow phones: keep long button labels on one line */
+@media (max-width: 22.5rem) {
+  .btn { padding-inline: 1rem; font-size: var(--step--1); }
 }
-.todo--block { display: block; width: fit-content; max-width: 100%; padding: 0.5em 0.75em; }
-.on-dark .todo { color: var(--bronze-light); border-color: var(--bronze-light); background: rgb(210 176 126 / 0.12); }
-
-/* ---------- Emergency note ---------- */
-
-.emergency {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-start;
-  border-left: 4px solid var(--clay);
-  background: rgb(142 50 32 / 0.07);
-  padding: 0.85rem 1rem;
-  border-radius: 0 10px 10px 0;
-  font-size: var(--step--1);
-  line-height: 1.5;
-  max-width: 40rem;
-}
-.emergency strong { color: var(--clay); }
-.emergency a { font-weight: 700; color: var(--clay); }
-.on-dark .emergency { background: rgb(246 241 228 / 0.08); border-left-color: #e08a6e; }
-.on-dark .emergency strong, .on-dark .emergency a { color: #f0b29c; }
-.emergency__icon { flex: none; margin-top: 0.15em; color: var(--clay); }
-.on-dark .emergency__icon { color: #f0b29c; }

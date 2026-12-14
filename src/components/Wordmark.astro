@@ -1,0 +1,16 @@
+---
+// Text wordmark for Dr. To Go. The supplied logo files still read "DOC TO GO",
+// so this stands in until a Dr. To Go logo is approved.
+import markUrl from '../assets/mark.svg?url';
+interface Props { light?: boolean }
+const { light = false } = Astro.props;
+---
+<span class:list={['wordmark', { 'wordmark--light': light }]}>
+  <img src={markUrl} alt="" width="28" height="28" />
+  <span>Dr. To Go</span>
+</span>
+<style>
+  .wordmark { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-stretch: 78%; font-size: 1.45rem; line-height: 1; letter-spacing: -0.01em; color: var(--green); }
+  .wordmark img { width: 1.6rem; height: 1.6rem; }
+  .wordmark--light { color: var(--ivory); }
+</style>

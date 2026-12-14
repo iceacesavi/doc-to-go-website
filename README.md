@@ -1,6 +1,6 @@
-# DOC TO GO: Dr. Munna, home, hotel and lodge visits
+# Dr. To Go: private doctor visits
 
-Static, single-page Astro site for Dr. Munna, a general practitioner offering private visits in northern Tanzania. There is no backend, no booking system and no payments. Visits and partnership enquiries go through WhatsApp.
+Static, single-page Astro site for Dr. To Go, a private doctor visit service for residents and travellers in northern Tanzania. There is no backend, no booking system and no payments. Visit requests and partner enquiries go through WhatsApp.
 
 ## Run it
 
@@ -10,26 +10,32 @@ Needs Node 22.23 or newer.
 npm install
 npm run dev          # local preview at http://localhost:4321
 npm run build        # static files in dist/
-npm run check:links  # checks every WhatsApp link in dist/ against the approved messages
+npm run check:links  # checks every WhatsApp link in dist/ and blocks placeholder or unapproved text
 ```
 
-Upload the contents of `dist/` to any static host (Netlify, Cloudflare Pages, GitHub Pages, cPanel, etc.).
+Upload the contents of `dist/` to any static host.
 
-## Editing facts
+## Add or edit a doctor
 
-Every fact lives in `src/config/site.ts`. A value of `null` shows a visible "[To confirm: …]" tag on the page. Replace it with the approved text to publish it. Only publish details Dr. Munna has approved.
+Everything about doctors lives in **`src/data/doctors.ts`**. Photos go in **`src/assets/doctors/`**.
 
-Before launch:
+1. Open `src/data/doctors.ts` and copy the commented example block at the bottom of the list.
+2. Fill in `name`, `role` and `order`. `bio` and `credentials` are optional.
+3. Keep `published: false` until the details are approved. Drafts never appear on the page.
+4. For a photo, save the image in `src/assets/doctors/` (for example `jane-doe.jpg`), import it at the top of the file next to `munnaPhoto`, and set `photo` and `photoAlt`. Without a photo the page shows a tile with the doctor's initials.
+5. Set `published: true`, then run `npm run build` and `npm run check:links`.
 
-- Fill in the remaining placeholders: bio, list of services, travel-insurance receipts, network details and partnership terms.
+One published doctor shows as a wide profile; two or more show as a grid.
+
+## Other facts
+
+Contact details, the emergency number, the coverage list and the WhatsApp messages live in `src/config/site.ts`. The coverage graphic, the coverage list, the FAQ and the footer all read the same `coverage` list, so a town's status changes everywhere at once.
+
+If you change a WhatsApp message, update the expected text in `scripts/check-whatsapp-links.mjs` too.
+
+Only publish approved information. Hours, prices and response times are deliberately not on the page.
+
+## Before launch
+
 - Remove `<meta name="robots" content="noindex">` in `src/layouts/Base.astro` and set `site` in `astro.config.mjs` to the real domain.
-
-If you change the WhatsApp messages in `site.ts`, update the expected text in `scripts/check-whatsapp-links.mjs` too.
-
-## Motion
-
-The bronze cross-in-a-ring in the hero is rendered with Three.js (`src/scripts/mark3d.ts`). It loads only after the page has finished loading, and only on screens 768px or wider with WebGL available, no reduced-motion preference and no data saver. Everyone else sees the static `src/assets/mark.svg`, which also comes back if the WebGL context is lost. Scroll turns the mark a quarter turn as the hero leaves (exact scroll progress, smoothed with frame-rate independent damping), and a small value-noise shader breaks up the bronze so it doesn't look like plastic.
-
-The coverage map draws its routes out from Arusha as it scrolls into view (GSAP ScrollTrigger, scrubbed, so it reverses on scroll up). With reduced motion, GSAP is never loaded and the finished map shows.
-
-Buttons use a liquid-glass treatment (gradient body, specular rim, sheen). Hover effects apply only to mouse and trackpad, and press feedback is a 160ms scale to 0.97.
+- Replace the text wordmark (`src/components/Wordmark.astro`) if a Dr. To Go logo is approved. The logo files in `src/assets/` still read "DOC TO GO".

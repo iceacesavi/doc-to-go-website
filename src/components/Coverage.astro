@@ -1,143 +1,98 @@
 ---
-import { coverage, site } from '../config/site';
 import contoursUrl from '../assets/contours.svg?url';
-// Town positions projected from latitude/longitude (approximate, for orientation only).
-const pos: Record<string, { x: number; y: number; anchor: 'start' | 'end' | 'middle'; dx: number; dy: number }> = {
-  Arusha: { x: 375, y: 87, anchor: 'middle', dx: 0, dy: -30 },
-  Karatu: { x: 91, y: 79, anchor: 'middle', dx: 0, dy: -30 },
-  Moshi: { x: 559, y: 82, anchor: 'middle', dx: 0, dy: -30 },
-  Babati: { x: 113, y: 323, anchor: 'start', dx: 26, dy: 7 },
+import { coverage, statusText } from '../config/site';
+import StatusMarker from './StatusMarker.astro';
+
+// Project latitude/longitude onto the graphic. Approximate, for orientation only.
+const W = 640, H = 400;
+const x = (lon: number) => Math.round(50 + ((lon - 35.5) / 2) * 540);
+const y = (lat: number) => Math.round(90 + ((-3.25 - lat) / 1.1) * 260);
+const label: Record<string, { anchor: 'start' | 'middle' | 'end'; dx: number; dy: number }> = {
+  Arusha: { anchor: 'start', dx: 22, dy: 38 },
+  Karatu: { anchor: 'start', dx: -14, dy: -52 },
+  Moshi: { anchor: 'end', dx: 14, dy: -52 },
+  Babati: { anchor: 'start', dx: 28, dy: -6 },
 };
-const routes = [
-  { to: 'Karatu', d: 'M375 87 L91 79' },
-  { to: 'Moshi', d: 'M375 87 L559 82' },
-  { to: 'Babati', d: 'M375 87 Q 230 190 113 323' },
-];
-const tierText = {
-  core: 'Core areas, covered regularly',
-  availability: 'Subject to availability',
-  advance: 'By advance appointment only',
-};
+const towns = coverage.map((c) => ({ ...c, x: x(c.lon), y: y(c.lat), ...label[c.town] }));
+const hub = towns.find((t) => t.town === 'Arusha')!;
 ---
 <section class="section coverage on-dark" id="coverage" aria-labelledby="coverage-title" style={`--contours: url(${contoursUrl})`}>
   <div class="wrap coverage__grid">
     <div class="coverage__text">
-      <h2 id="coverage-title">Where {site.doctorName} visits</h2>
-      <ul class="coverage__tiers">
-        <li class="tier tier--core">
-          <span class="tier__key" aria-hidden="true"></span>
-          <div><h3>Arusha and Karatu</h3><p>{tierText.core}.</p></div>
-        </li>
-        <li class="tier tier--availability">
-          <span class="tier__key" aria-hidden="true"></span>
-          <div><h3>Moshi</h3><p>{tierText.availability}. Ask about your dates.</p></div>
-        </li>
-        <li class="tier tier--advance">
-          <span class="tier__key" aria-hidden="true"></span>
-          <div><h3>Babati</h3><p>{tierText.advance}. Message well ahead of your preferred day.</p></div>
-        </li>
+      <h2 id="coverage-title">Where we visit</h2>
+      <ul class="coverage__list">
+        {coverage.map((c) => (
+          <li>
+            <StatusMarker status={c.status} />
+            <span class="coverage__town">{c.town}</span>
+            <span class="coverage__status">{statusText[c.status]}</span>
+          </li>
+        ))}
       </ul>
-      <p class="coverage__note">Staying somewhere else in northern Tanzania? Send your location and she'll tell you whether a visit is possible.</p>
+      <p class="coverage__note">Staying somewhere else? Send your location on WhatsApp and we’ll tell you whether a visit is possible.</p>
     </div>
 
-    <figure class="coverage__map">
-      <svg viewBox="0 0 660 380" role="img" aria-labelledby="map-title map-desc">
-        <title id="map-title">Map of visit coverage</title>
-        <desc id="map-desc">Karatu lies west of Arusha and Moshi lies east of it, roughly on one line. Babati is south of Karatu. Arusha and Karatu are core areas, Moshi is subject to availability, and Babati is by advance appointment only.</desc>
-        {/* Routes fan out from Arusha. Each dotted route sits under a solid mask
-            that the scroll animation draws; without JS the mask is full and the route shows. */}
-        <defs>
-          {routes.map((r) => (
-            <mask id={`route-${r.to}`} maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="380">
-              <path class="route-mask" d={r.d} pathLength="1" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" />
-            </mask>
-          ))}
-        </defs>
-        <g class="map__links" fill="none" stroke-linecap="round">
-          {routes.map((r) => <path d={r.d} mask={`url(#route-${r.to})`} />)}
+    <figure class="coverage__map" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${H}`}>
+        <g class="map__roads">
+          {towns.filter((t) => t !== hub).map((t) => <line x1={hub.x} y1={hub.y} x2={t.x} y2={t.y} />)}
         </g>
-        {coverage.map((c) => {
-          const p = pos[c.town];
-          return (
-            <g class={`town town--${c.tier}`} data-town={c.town}>
-              {c.tier === 'core' && <circle class="town__halo" cx={p.x} cy={p.y} r="26" />}
-              <circle class="town__dot" cx={p.x} cy={p.y} r={c.tier === 'core' ? 11 : 10} />
-              <text x={p.x + p.dx} y={p.y + p.dy} text-anchor={p.anchor}>{c.town}</text>
-            </g>
-          );
-        })}
+        {towns.map((t) => (
+          <g class={`town town--${t.status}`}>
+            {t.status === 'core' && <circle class="town__halo" cx={t.x} cy={t.y} r="20" />}
+            <circle class="town__dot" cx={t.x} cy={t.y} r="10" />
+            <text x={t.x + t.dx} y={t.y + t.dy} text-anchor={t.anchor}>
+              <tspan class="town__name">{t.town}</tspan>
+              <tspan class="town__status" x={t.x + t.dx} dy="22">{statusText[t.status]}</tspan>
+            </text>
+          </g>
+        ))}
       </svg>
-      <figcaption>Approximate positions, for orientation only.</figcaption>
+      <figcaption>Illustrative map. Town positions are approximate.</figcaption>
     </figure>
   </div>
 </section>
-<script>
-  // One scroll-linked moment: as the map scrolls into view, the routes draw out
-  // from Arusha and each town appears when its route reaches it. Scrubbed, so it
-  // reverses on scroll up and lands on the same state at the same position.
-  // Skipped for reduced motion: the finished map is the default.
-  const map = document.querySelector<SVGSVGElement>('.coverage__map svg');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (map && !still) {
-    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-      gsap.registerPlugin(ScrollTrigger);
-      const order = ['Karatu', 'Moshi', 'Babati'];
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: map, start: 'top 85%', end: 'center 50%', scrub: 0.6 },
-      });
-      gsap.set(map.querySelectorAll('.route-mask'), { strokeDasharray: 1, strokeDashoffset: 1 });
-      order.forEach((town, i) => {
-        const g = map.querySelector(`[data-town="${town}"]`);
-        const mask = map.querySelector(`#route-${town} .route-mask`);
-        gsap.set(g, { autoAlpha: 0, scale: 0.9, transformOrigin: '50% 50%', transformBox: 'fill-box' });
-        tl.to(mask, { strokeDashoffset: 0, duration: 1 }, i * 0.35)
-          .to(g, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power2.out' }, i * 0.35 + 0.8);
-      });
-      document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    }).catch(() => {});
-  }
-</script>
-
 <style>
   .coverage {
     position: relative;
+    overflow-x: clip;
     color: var(--ivory);
-    background:
-      radial-gradient(50rem 30rem at 100% 0%, rgb(221 183 126 / 0.18), transparent 60%),
-      linear-gradient(170deg, var(--green) 0%, var(--green-deep) 100%);
+    background: linear-gradient(165deg, #134a3a 0%, var(--green) 50%, var(--green-deep) 100%);
   }
   .coverage::before {
     content: ''; position: absolute; inset: 0;
-    background: var(--contours) center / cover no-repeat;
-    opacity: 0.1; transform: scaleX(-1); pointer-events: none;
+    background: var(--contours) center / cover no-repeat; opacity: 0.12; pointer-events: none;
   }
-  .coverage__grid { position: relative; }
-  .coverage h2, .coverage h3 { color: var(--ivory); }
-  .coverage__grid { display: grid; gap: 3rem; align-items: center; }
-  .coverage__text > h2 { margin-bottom: 2rem; max-width: 14ch; }
-  .coverage__tiers { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; }
-  .tier { display: grid; grid-template-columns: 1.75rem 1fr; gap: 1rem; align-items: start; }
-  .tier h3 { font-size: var(--step-2); font-stretch: 75%; }
-  .tier p { color: rgb(246 241 228 / 0.82); margin-top: 0.35rem; }
-  .tier__key { width: 1.5rem; height: 1.5rem; border-radius: 50%; margin-top: 0.3rem; }
-  .tier--core .tier__key { background: var(--bronze-light); box-shadow: 0 0 0 5px rgb(210 176 126 / 0.25); }
-  .tier--availability .tier__key { border: 3px solid var(--bronze-light); }
-  .tier--advance .tier__key { border: 3px dashed var(--bronze-light); }
-  .coverage__note { margin-top: 2rem; color: rgb(246 241 228 / 0.82); }
+  .coverage__grid { position: relative; display: grid; gap: 2.5rem; align-items: center; }
+  .coverage h2 { color: var(--ivory); margin-bottom: 1.75rem; }
+  .coverage__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .coverage__list li {
+    display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.85rem; align-items: center;
+    padding-block: 0.9rem; border-bottom: 1px solid rgb(247 241 227 / 0.16);
+  }
+  .coverage__list li:first-child { border-top: 1px solid rgb(247 241 227 / 0.16); }
+  .coverage__list :global(.marker) { grid-row: span 2; }
+  .coverage__town { font-size: var(--step-1); font-weight: 800; font-stretch: 80%; line-height: 1.2; }
+  .coverage__status { color: rgb(247 241 227 / 0.82); }
+  .coverage__note { margin-top: 1.5rem; font-size: var(--step--1); color: rgb(247 241 227 / 0.78); }
 
-  .coverage__map { margin: 0; }
-  .coverage__map svg { width: 100%; height: auto; overflow: visible; }
-  .coverage__map figcaption { font-size: var(--step--1); color: rgb(246 241 228 / 0.65); margin-top: 0.75rem; }
-  .map__links path { stroke: rgb(246 241 228 / 0.28); stroke-width: 2; stroke-dasharray: 2 9; }
-  .town text { fill: var(--ivory); font-family: var(--font); font-weight: 700; font-stretch: 85%; font-size: 26px; }
-  @media (max-width: 40rem) { .town text { font-size: 34px; } }
-  .town__halo { fill: rgb(210 176 126 / 0.22); }
-  .town--core .town__dot { fill: var(--bronze-light); }
-  .town--availability .town__dot { fill: var(--green); stroke: var(--bronze-light); stroke-width: 4; }
-  .town--advance .town__dot { fill: var(--green); stroke: var(--bronze-light); stroke-width: 4; stroke-dasharray: 5 4; }
+  .coverage__map { margin: 0; display: none; }
+  .coverage__map svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .coverage__map figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: rgb(247 241 227 / 0.72); }
+  .map__roads line { stroke: rgb(232 196 140 / 0.55); stroke-width: 2; stroke-dasharray: 2 9; stroke-linecap: round; }
+  .town text { fill: var(--ivory); font-family: var(--font); }
+  .town__name { font-size: 24px; font-weight: 800; font-stretch: 80%; }
+  .town__status { font-size: 17px; fill: rgb(247 241 227 / 0.85); }
+  .town__halo { fill: rgb(232 196 140 / 0.18); }
+  .town--core .town__dot { fill: var(--gold); }
+  .town--availability .town__dot { fill: var(--green-deep); stroke: var(--gold); stroke-width: 3.5; }
+  .town--advance .town__dot { fill: var(--green-deep); stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: 5 4; }
 
-  @media (min-width: 60rem) {
-    .coverage__grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 6vw, 6rem); }
+  /* Phones get the stacked list only; the graphic needs width to stay readable. */
+  @media (min-width: 48rem) {
+    .coverage__map { display: block; }
+  }
+  @media (min-width: 64rem) {
+    .coverage__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); }
   }
 </style>

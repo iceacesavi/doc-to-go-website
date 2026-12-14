@@ -1,50 +1,47 @@
 ---
-import { links, site } from '../config/site';
-import Value from './Value.astro';
+import { links } from '../config/site';
 import WaIcon from './WaIcon.astro';
 ---
-<section class="section how" id="visit" aria-labelledby="how-title">
+<section class="section how" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <h2 id="how-title">How to request a visit</h2>
+    <h2 id="how-title">How it works</h2>
     <ol class="how__steps">
       <li>
-        <h3>Send a WhatsApp message</h3>
-        <p>Tell {site.doctorName} where you are and when you'd like to be seen. The button below fills in the questions for you. Health details can wait until she replies.</p>
+        <h3>Tell us where and when</h3>
+        <p>Send your area, the type of place (home, hotel or lodge) and your preferred time. The WhatsApp button fills in these questions for you. Keep health details for the doctor.</p>
       </li>
       <li>
-        <h3>Get availability and price confirmed</h3>
-        <p>She replies with an arrival time and the visit fee for your location. Nothing is booked until you agree.</p>
+        <h3>We confirm availability and the fee</h3>
+        <p>The team replies with a time and the fee for your location. Nothing is booked until you agree.</p>
       </li>
       <li>
-        <h3>The doctor comes to you</h3>
-        <p>At your home, hotel room or lodge, at the agreed time.</p>
+        <h3>The doctor visits</h3>
+        <p>Once the booking is confirmed, the doctor comes to the agreed location.</p>
       </li>
     </ol>
-    <div class="how__foot">
-      <a class="btn btn--primary" href={links.patient} target="_blank" rel="noopener"><WaIcon /> Request a visit on WhatsApp</a>
-      <p class="how__hours"><span>Visit hours:</span> <Value value={site.hours} label="service hours" /></p>
+    <div class="how__foot" data-hides-bar>
+      <a class="btn btn--primary" href={links.visit} target="_blank" rel="noopener"><WaIcon /> Request a visit on WhatsApp</a>
     </div>
   </div>
 </section>
 <style>
   .how { background: var(--ivory-deep); }
   .how__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; counter-reset: step; }
-  .how__steps li { counter-increment: step; display: grid; grid-template-columns: 3.25rem 1fr; gap: 0.35rem 1rem; }
+  .how__steps li { counter-increment: step; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.4rem 1rem; }
   .how__steps li::before {
     content: counter(step);
     grid-row: span 2;
     font-stretch: 75%;
     font-weight: 800;
-    font-size: 3rem;
+    font-size: 2.75rem;
     line-height: 0.9;
-    color: var(--bronze);
+    color: var(--bronze-ink);
   }
   .how__steps p { color: var(--ink-soft); }
-  .how__foot { margin-top: 2.75rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; }
-  .how__hours span { font-weight: 650; }
+  .how__foot { margin-top: 2.5rem; }
   @media (min-width: 60rem) {
-    .how__steps { grid-template-columns: repeat(3, 1fr); gap: 3rem; }
-    .how__steps li { grid-template-columns: 1fr; }
-    .how__steps li::before { grid-row: auto; font-size: 4.5rem; margin-bottom: 0.5rem; }
+    .how__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; }
+    .how__steps li { grid-template-columns: minmax(0, 1fr); }
+    .how__steps li::before { grid-row: auto; font-size: 4rem; margin-bottom: 0.5rem; }
   }
 </style>
