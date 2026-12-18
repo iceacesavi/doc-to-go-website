@@ -1,0 +1,8 @@
+---
+// ECG pulse line. Inside a .pill, the line redraws itself on hover (see global.css).
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<svg class:list={['ecg', cls]} viewBox="0 0 24 16" fill="none" aria-hidden="true">
+  <path d="M1 8.5h5l1.6-3.5 2.6 9 2.6-12 2.2 6.5H23" pathLength="1" />
+</svg>

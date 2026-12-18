@@ -1,12 +1,15 @@
 ---
 import { links } from '../config/site';
 import WaIcon from './WaIcon.astro';
+import { Image } from 'astro:assets';
+import lodge from '../assets/scenes/lodge.jpg';
 ---
 <section class="section partners" id="partners" aria-labelledby="partners-title">
   <div class="wrap partners__grid">
     <div>
       <h2 id="partners-title">For hotels, lodges and tour operators</h2>
       <p class="lede">When a guest feels unwell, a concierge, lodge manager or tour operator can request a private doctor visit for them, at your property or where they’re staying.</p>
+      <Image class="partners__pic" src={lodge} alt="Illustration: a doctor with a medical bag talks with a lodge manager at a safari lodge reception at dusk." widths={[480, 720, 1080]} sizes="(min-width: 64rem) 36rem, 92vw" loading="lazy" />
     </div>
     <div class="partners__how" data-hides-bar>
       <p>Send your property or company name and where the guest is staying. We confirm availability and the fee with you or the guest before the visit. The guest’s health details stay between the guest and the doctor.</p>
@@ -16,11 +19,12 @@ import WaIcon from './WaIcon.astro';
   </div>
 </section>
 <style>
-  .partners { background: var(--ivory); }
+  .partners { background: transparent; }
   .partners__grid { display: grid; gap: 2rem; }
   .partners h2 { margin-bottom: 1.25rem; max-width: 16ch; }
   .partners__how { display: grid; gap: 1.5rem; justify-items: start; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: var(--radius); background: var(--ivory-deep); }
   .partners__how p { color: var(--ink-soft); }
+  .partners__pic { width: 100%; height: auto; margin-top: 1.75rem; border-radius: 20px; display: block; box-shadow: 0 24px 50px -30px rgb(14 22 48 / 0.45); }
   .partners__fine { font-size: var(--step--1); color: var(--ink-soft); }
   @media (min-width: 64rem) {
     .partners__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }

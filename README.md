@@ -35,7 +35,28 @@ If you change a WhatsApp message, update the expected text in `scripts/check-wha
 
 Only publish approved information. Hours, prices and response times are deliberately not on the page.
 
+## Services
+
+The five service lines live in `src/data/services.ts`. The card shows the title, summary and who it's for; clicking it opens a pop-up with the intro, the full list, "what to expect" and two pictures. Edit the wording there.
+
+**Pictures:** the scenes in `src/assets/scenes/` are AI-generated illustrations (made with Figma's image generator), labelled as illustrations on the page. Replace any of them with real photos of Dr. To Go visits by saving a file with the same name.
+
+## Hero (3D heart)
+
+The hero is in `src/components/Hero.astro`; the 3D scene is in `src/scripts/hero/`.
+
+- `heart.ts` builds a placeholder glass heart from code (no model file needed).
+- `scene.ts` draws the forest backdrop, the glass heart, the particles and the dust.
+- `main.ts` runs the intro counter, the text and callout entrances, Lenis smooth scrolling and the custom cursor.
+
+**To use a real heart model:** put a licensed `.glb` in `public/models/` (for example `public/models/heart.glb`) and add `data-heart-model="/models/heart.glb"` to the `<section class="hero">` tag. The scene resizes it to fit, uses it for the glass shell and samples the particles from its surface. Check the model's licence: CC-BY models need a credit on the page.
+
+**Background photo:** `public/hero/forest-2400.jpg` and `forest-1280.jpg` are a placeholder from Unsplash (photo `1418065460487-3e41a6c84dc5`, Unsplash licence). The dusk colours are added in the shader, so a replacement photo can be an ordinary daytime forest shot.
+
+With reduced motion turned on, the intro and all movement are skipped and the finished hero is shown straight away. Without WebGL, a static photo poster is shown.
+
 ## Before launch
 
 - Remove `<meta name="robots" content="noindex">` in `src/layouts/Base.astro` and set `site` in `astro.config.mjs` to the real domain.
+- Replace the placeholder heart and forest photo in the hero (see above).
 - Replace the text wordmark (`src/components/Wordmark.astro`) if a Dr. To Go logo is approved. The logo files in `src/assets/` still read "DOC TO GO".
