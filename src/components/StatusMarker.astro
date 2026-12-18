@@ -5,7 +5,7 @@ interface Props { status: CoverageStatus }
 const { status } = Astro.props;
 ---
 <svg class="marker" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-  {status === 'core' && <circle cx="14" cy="14" r="13" fill="rgb(232 196 140 / 0.2)" />}
+  {status === 'core' && <circle cx="14" cy="14" r="13" fill="rgb(185 168 245 / 0.2)" />}
   {status === 'core'
     ? <circle cx="14" cy="14" r="7.5" fill="var(--gold)" />
     : <circle cx="14" cy="14" r="7.5" fill="none" stroke="var(--gold)" stroke-width="2.75" stroke-dasharray={status === 'advance' ? '4 3' : undefined} />}

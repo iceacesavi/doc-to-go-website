@@ -10,7 +10,6 @@
     "check:links": "node scripts/check-whatsapp-links.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.1",
     "astro": "^7.5.1",

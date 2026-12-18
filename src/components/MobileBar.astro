@@ -49,10 +49,10 @@ import WaIcon from './WaIcon.astro';
   .mbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
-    background: rgb(247 241 227 / 0.92);
+    background: rgb(238 240 246 / 0.92);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     backdrop-filter: blur(14px) saturate(160%);
-    border-top: 1px solid rgb(15 59 46 / 0.12);
+    border-top: 1px solid rgb(14 22 48 / 0.12);
     transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
   }
   .mbar.is-hidden { transform: translateY(100%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), visibility 0s 200ms; }

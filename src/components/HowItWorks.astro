@@ -25,14 +25,14 @@ import WaIcon from './WaIcon.astro';
   </div>
 </section>
 <style>
-  .how { background: var(--ivory-deep); }
+  .how { background: var(--ivory-deep) var(--wash); }
   .how__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; counter-reset: step; }
   .how__steps li { counter-increment: step; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.4rem 1rem; }
   .how__steps li::before {
     content: counter(step);
     grid-row: span 2;
     font-stretch: 75%;
-    font-weight: 800;
+    font-weight: 500;
     font-size: 2.75rem;
     line-height: 0.9;
     color: var(--bronze-ink);
