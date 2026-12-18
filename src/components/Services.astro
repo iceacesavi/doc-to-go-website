@@ -1,0 +1,66 @@
+---
+import { links } from '../config/site';
+import { services } from '../data/services';
+import WaIcon from './WaIcon.astro';
+---
+<section class="section services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <h2 id="services-title">Services</h2>
+    <p class="lede services__lede">Five areas of care, each available as a home, hotel or lodge visit.</p>
+    <ol class="services__grid">
+      {services.map((s, i) => (
+        <li class="service" id={`service-${s.id}`}>
+          <p class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+          <h3>{s.title}</h3>
+          <p class="service__summary">{s.summary}</p>
+          <p class="service__for"><span>For</span> {s.for}</p>
+          <ul class="service__items">
+            {s.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <div class="services__foot" data-hides-bar>
+      <a class="btn btn--primary" href={links.visit} target="_blank" rel="noopener"><WaIcon /> Ask about a service on WhatsApp</a>
+      <p>For organisations, use the <a href="#partners">hotel, lodge and tour operator enquiry</a>.</p>
+    </div>
+  </div>
+</section>
+<style>
+  .services__lede { margin-top: -1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .services__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .service {
+    display: flex; flex-direction: column; gap: 0.75rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--radius);
+    background: #fffaf0;
+    border: 1px solid var(--line);
+  }
+  .service__num { font-size: var(--step--1); font-weight: 700; color: var(--bronze-ink); letter-spacing: 0.08em; }
+  .service h3 { font-size: var(--step-1); }
+  .service__summary { color: var(--ink); }
+  .service__for { font-size: var(--step--1); color: var(--ink-soft); }
+  .service__for span { font-weight: 700; color: var(--green); margin-right: 0.25em; }
+  .service__items {
+    margin: 0.5rem 0 0; padding: 0.9rem 0 0; list-style: none;
+    border-top: 1px solid var(--line);
+    display: grid; gap: 0.45rem;
+    font-size: var(--step--1); color: var(--ink-soft);
+  }
+  .service__items li { position: relative; padding-left: 1.1rem; }
+  .service__items li::before {
+    content: ''; position: absolute; left: 0; top: 0.62em;
+    width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--bronze);
+  }
+  .services__foot { margin-top: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .services__foot p { font-size: var(--step--1); color: var(--ink-soft); }
+  .services__foot p a { color: var(--green); font-weight: 650; }
+  @media (min-width: 48rem) {
+    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 72rem) {
+    .services__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .service { grid-column: span 2; }
+    .service:nth-child(4), .service:nth-child(5) { grid-column: span 3; }
+  }
+</style>

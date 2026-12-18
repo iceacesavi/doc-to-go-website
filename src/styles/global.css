@@ -1,4 +1,6 @@
 @import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/inter-tight/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 
 :root {
   /* Palette */
@@ -16,7 +18,17 @@
   --ink: #17241d;
   --ink-soft: #3b4a41;
 
+  /* Hero palette (navy dusk) */
+  --navy: #0e1630;
+  --midnight: #141c3a;
+  --lilac: #b9a8f5;
+  --magenta: #e0409a;
+  --cobalt: #3a5bff;
+  --mist: #f2f1f7;
+
   /* Type */
+  --font-grotesk: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
   --font: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
   --step--1: 0.9375rem;
   --step-0: 1.0625rem;
@@ -205,4 +217,68 @@ a:hover { text-decoration-thickness: 2px; }
 /* Very narrow phones: keep long button labels on one line */
 @media (max-width: 22.5rem) {
   .btn { padding-inline: 1rem; font-size: var(--step--1); }
+}
+
+/* ---------- Pills (hero and header) ---------- */
+
+.pill {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  min-height: 2.75rem; padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  font: 500 0.9375rem/1.2 var(--font-grotesk);
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 200ms ease, border-color 200ms ease;
+}
+.pill:active { transform: scale(0.97); }
+.pill--solid { min-height: 3.25rem; padding-inline: 1.5rem; background: #fff; color: var(--navy); }
+.pill--glass {
+  color: #fff;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.pill .ecg { width: 1.35rem; height: 0.9rem; flex: none; }
+.ecg path { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.pill--solid .ecg path { stroke: var(--magenta); }
+@media (hover: hover) and (pointer: fine) {
+  .pill--solid:hover { background: var(--mist); }
+  .pill--glass:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.32); }
+  /* The pulse line redraws on hover */
+  .pill:hover .ecg path { animation: ecg-draw 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes ecg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill, .pill:active { transform: none; }
+  .pill:hover .ecg path { animation: none; }
+}
+
+/* ---------- Custom cursor (fine pointers, motion allowed) ---------- */
+
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 1000;
+  width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  mix-blend-mode: difference;
+}
+.cursor::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: #fff; border: 1px solid #fff;
+  transform: scale(0.2);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+}
+.cursor.is-on { opacity: 1; }
+.cursor.is-ring::after { transform: scale(1); background-color: transparent; }
+
+/* ---------- Hero intro entrance: rise 24px, fade and sharpen, 80ms apart ---------- */
+html.intro:not(.intro-in) [data-rise] { opacity: 0; transform: translateY(24px); filter: blur(8px); }
+html.intro [data-rise] {
+  transition:
+    opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
 }

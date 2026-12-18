@@ -10,7 +10,7 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#1e3b2c" />
+    <meta name="theme-color" content="#0e1630" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -18,6 +18,17 @@ const { title, description } = Astro.props;
     <meta property="og:site_name" content="Dr. To Go" />
     <!-- Placeholder build: keep out of search engines until the remaining content is approved and the domain is set. -->
     <meta name="robots" content="noindex" />
+    <link rel="preload" href="/hero/forest-1280.jpg" as="image" />
+    <!-- Hero intro: hide the hero text until the counter finishes. Skipped for reduced motion;
+         a failsafe shows everything if the hero script never starts. -->
+    <script is:inline>
+      (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var h = document.documentElement;
+        h.classList.add('intro');
+        setTimeout(function () { if (!window.__heroStarted) { h.classList.add('intro-in'); h.classList.remove('intro'); } }, 6000);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
