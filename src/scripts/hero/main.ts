@@ -7,7 +7,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 declare global {
-  interface Window { __heroStarted?: boolean }
+  interface Window { __heroStarted?: boolean; __lenis?: { stop(): void; start(): void } }
 }
 
 const html = document.documentElement;
@@ -22,7 +22,7 @@ function endIntro() {
 /* ---------- Smooth scrolling ---------- */
 if (!reduced) {
   const header = document.querySelector<HTMLElement>('.header');
-  new Lenis({
+  window.__lenis = new Lenis({
     autoRaf: true,
     lerp: 0.09,
     anchors: { offset: -((header?.offsetHeight ?? 0) + 16) },

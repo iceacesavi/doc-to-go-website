@@ -37,7 +37,9 @@ Only publish approved information. Hours, prices and response times are delibera
 
 ## Services
 
-The five service lines live in `src/data/services.ts`. Each has a title, a one-line summary, who it's for and a list of services. Edit the wording there.
+The five service lines live in `src/data/services.ts`. The card shows the title, summary and who it's for; clicking it opens a pop-up with the intro, the full list, "what to expect" and two pictures. Edit the wording there.
+
+**Pictures:** the scenes in `src/assets/scenes/` are AI-generated illustrations (made with Figma's image generator), labelled as illustrations on the page. Replace any of them with real photos of Dr. To Go visits by saving a file with the same name.
 
 ## Hero (3D heart)
 

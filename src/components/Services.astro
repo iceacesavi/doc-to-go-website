@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { links } from '../config/site';
 import { services } from '../data/services';
 import WaIcon from './WaIcon.astro';
@@ -6,17 +7,23 @@ import WaIcon from './WaIcon.astro';
 <section class="section services" id="services" aria-labelledby="services-title">
   <div class="wrap">
     <h2 id="services-title">Services</h2>
-    <p class="lede services__lede">Five areas of care, each available as a home, hotel or lodge visit.</p>
+    <p class="lede services__lede">Five areas of care, each available as a home, hotel or lodge visit. Open a service to see everything it includes.</p>
     <ol class="services__grid">
       {services.map((s, i) => (
-        <li class="service" id={`service-${s.id}`}>
-          <p class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-          <h3>{s.title}</h3>
-          <p class="service__summary">{s.summary}</p>
-          <p class="service__for"><span>For</span> {s.for}</p>
-          <ul class="service__items">
-            {s.items.map((item) => <li>{item}</li>)}
-          </ul>
+        <li class="service">
+          <div class="service__media">
+            <Image src={s.image.src} alt="" widths={[480, 720, 960]} sizes="(min-width: 72rem) 25rem, (min-width: 48rem) 45vw, 92vw" loading="lazy" />
+          </div>
+          <div class="service__body">
+            <p class="service__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3>{s.title}</h3>
+            <p class="service__summary">{s.summary}</p>
+            <p class="service__for"><span>For</span> {s.for}</p>
+            <button class="service__open" type="button" data-open-service={s.id} aria-haspopup="dialog">
+              See all {s.items.length} services
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+            </button>
+          </div>
         </li>
       ))}
     </ol>
@@ -24,43 +31,220 @@ import WaIcon from './WaIcon.astro';
       <a class="btn btn--primary" href={links.visit} target="_blank" rel="noopener"><WaIcon /> Ask about a service on WhatsApp</a>
       <p>For organisations, use the <a href="#partners">hotel, lodge and tour operator enquiry</a>.</p>
     </div>
+    <p class="services__credit">Pictures on this page are illustrations.</p>
   </div>
+
+  {services.map((s, i) => (
+    <dialog class="sheet" id={`service-${s.id}`} aria-labelledby={`service-${s.id}-title`} data-service-dialog data-lenis-prevent>
+      <div class="sheet__inner">
+        <button class="sheet__close" type="button" data-close aria-label="Close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
+        <div class="sheet__hero">
+          <Image src={s.image.src} alt={s.image.alt} widths={[720, 1080, 1536]} sizes="(min-width: 60rem) 56rem, 100vw" loading="lazy" />
+          <div class="sheet__heading">
+            <p class="sheet__num">Service {String(i + 1).padStart(2, '0')} of {String(services.length).padStart(2, '0')}</p>
+            <h3 id={`service-${s.id}-title`}>{s.title}</h3>
+          </div>
+        </div>
+        <div class="sheet__body">
+          <div class="sheet__lead">
+            <p class="sheet__intro">{s.intro}</p>
+            <p class="sheet__for"><span>For</span> {s.for}</p>
+          </div>
+
+          <h4>What's included</h4>
+          <ul class="menu-list">
+            {s.items.map((item) => (
+              <li>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" /><path d="M6 10.2l2.6 2.6L14 7.4" /></svg>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="sheet__split">
+            <div>
+              <h4>What to expect</h4>
+              <ol class="expect">
+                {s.expect.map((e) => <li>{e}</li>)}
+              </ol>
+            </div>
+            <Image class="sheet__extra" src={s.extra.src} alt={s.extra.alt} widths={[480, 720]} sizes="(min-width: 48rem) 22rem, 100vw" loading="lazy" />
+          </div>
+
+          <div class="sheet__cta">
+            <a class="btn btn--primary" href={s.partner ? links.partner : links.visit} target="_blank" rel="noopener">
+              <WaIcon /> {s.partner ? 'Arrange this for your team on WhatsApp' : 'Request a visit on WhatsApp'}
+            </a>
+            <p>Not an emergency service. In an emergency, call 112.</p>
+          </div>
+
+          <nav class="sheet__nav" aria-label="Other services">
+            {i > 0 ? <button type="button" data-open-service={services[i - 1].id}>← {services[i - 1].title}</button> : <span />}
+            {i < services.length - 1 ? <button type="button" data-open-service={services[i + 1].id}>{services[i + 1].title} →</button> : <span />}
+          </nav>
+        </div>
+      </div>
+    </dialog>
+  ))}
 </section>
+
+<script>
+  declare global { interface Window { __lenis?: { stop(): void; start(): void } } }
+  let current: HTMLDialogElement | null = null;
+  let opener: HTMLElement | null = null;
+
+  function open(id: string, from?: HTMLElement) {
+    const d = document.getElementById(`service-${id}`) as HTMLDialogElement | null;
+    if (!d) return;
+    if (current && current !== d) current.close();
+    if (from && !current) opener = from;
+    current = d;
+    d.showModal();
+    d.querySelector('.sheet__inner')?.scrollTo(0, 0);
+    document.documentElement.classList.add('sheet-open');
+    window.__lenis?.stop();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const btn = t.closest<HTMLElement>('[data-open-service]');
+    if (btn) { open(btn.dataset.openService!, btn); return; }
+    if (t.closest('[data-close]')) current?.close();
+    // Click on the backdrop (the dialog itself, outside the panel) closes it.
+    if (t instanceof HTMLDialogElement && t.matches('[data-service-dialog]')) t.close();
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('[data-service-dialog]').forEach((d) => {
+    d.addEventListener('close', () => {
+      if (current !== d) return; // switched to another service
+      current = null;
+      document.documentElement.classList.remove('sheet-open');
+      window.__lenis?.start();
+      opener?.focus();
+      opener = null;
+    });
+  });
+</script>
+
 <style>
   .services__lede { margin-top: -1rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
-  .services__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .services__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
   .service {
-    display: flex; flex-direction: column; gap: 0.75rem;
-    padding: clamp(1.25rem, 3vw, 1.75rem);
-    border-radius: var(--radius);
-    background: rgb(255 255 255 / 0.72);
+    display: flex; flex-direction: column;
+    border-radius: 20px; overflow: hidden;
+    background: rgb(255 255 255 / 0.78);
     border: 1px solid var(--line);
+    box-shadow: 0 18px 40px -28px rgb(14 22 48 / 0.35);
+    transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
   }
-  .service__num { font-size: var(--step--1); font-weight: 500; color: var(--bronze-ink); letter-spacing: 0.08em; }
+  .service__media { aspect-ratio: 16 / 10; overflow: hidden; }
+  .service__media :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease-out); }
+  .service__body { display: flex; flex-direction: column; gap: 0.7rem; padding: clamp(1.25rem, 3vw, 1.6rem); flex: 1; }
+  .service__num { font: 400 0.75rem/1 var(--font-mono); letter-spacing: 0.12em; color: var(--bronze-ink); }
   .service h3 { font-size: var(--step-1); }
   .service__summary { color: var(--ink); }
   .service__for { font-size: var(--step--1); color: var(--ink-soft); }
-  .service__for span { font-weight: 500; color: var(--green); margin-right: 0.25em; }
-  .service__items {
-    margin: 0.5rem 0 0; padding: 0.9rem 0 0; list-style: none;
-    border-top: 1px solid var(--line);
-    display: grid; gap: 0.45rem;
-    font-size: var(--step--1); color: var(--ink-soft);
+  .service__for span { font-weight: 600; color: var(--green); margin-right: 0.25em; }
+  .service__open {
+    margin-top: auto; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.6rem 1.1rem;
+    border: 1px solid var(--line-strong); border-radius: 999px; background: transparent;
+    font: 500 0.9375rem/1 var(--font); color: var(--green); cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
   }
-  .service__items li { position: relative; padding-left: 1.1rem; }
-  .service__items li::before {
-    content: ''; position: absolute; left: 0; top: 0.62em;
-    width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--bronze);
+  .service__open svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 200ms var(--ease-out); }
+  /* The whole card opens the service */
+  .service { position: relative; }
+  .service__open::after { content: ''; position: absolute; inset: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .service:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -28px rgb(14 22 48 / 0.45); }
+    .service:hover .service__media :global(img) { transform: scale(1.04); }
+    .service:hover .service__open { background: var(--green); color: #fff; border-color: var(--green); }
+    .service:hover .service__open svg { transform: translateX(3px); }
   }
   .services__foot { margin-top: 2.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
   .services__foot p { font-size: var(--step--1); color: var(--ink-soft); }
-  .services__foot p a { color: var(--green); font-weight: 650; }
-  @media (min-width: 48rem) {
-    .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .services__foot p a { color: var(--green); font-weight: 600; }
+  .services__credit { margin-top: 1.5rem; font-size: 0.8125rem; color: var(--ink-soft); }
+  @media (min-width: 48rem) { .services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 72rem) {
     .services__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .service { grid-column: span 2; }
     .service:nth-child(4), .service:nth-child(5) { grid-column: span 3; }
+    .service:nth-child(4) .service__media, .service:nth-child(5) .service__media { aspect-ratio: 16 / 8; }
   }
+
+  /* ---------- Pop-up sheet ---------- */
+  .sheet {
+    width: min(56rem, calc(100% - 2rem)); max-width: none; max-height: calc(100dvh - 2rem);
+    padding: 0; border: 0; border-radius: 24px; overflow: hidden;
+    background: var(--ivory); color: var(--ink);
+    box-shadow: 0 40px 100px -30px rgb(14 22 48 / 0.6);
+  }
+  .sheet::backdrop { background: rgb(14 22 48 / 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .sheet[open] { animation: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sheet[open]::backdrop { animation: fade-in 240ms ease-out; }
+  @keyframes sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+  @keyframes fade-in { from { opacity: 0; } }
+  .sheet__inner { max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; position: relative; }
+  .sheet__close {
+    position: sticky; top: 1rem; float: right; margin: 1rem 1rem -3.75rem 0; z-index: 3;
+    width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.35); background: rgb(14 22 48 / 0.55); color: #fff; cursor: pointer;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .sheet__close svg { width: 1rem; height: 1rem; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .sheet__hero { position: relative; aspect-ratio: 16 / 8; }
+  .sheet__hero :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sheet__hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgb(14 22 48 / 0.85)); }
+  .sheet__heading { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: clamp(1.25rem, 4vw, 2.25rem); color: #fff; }
+  .sheet__num { font: 400 0.75rem/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); margin-bottom: 0.6rem; }
+  .sheet__heading h3 { color: #fff; font-weight: 300; font-size: clamp(1.75rem, 4vw, 2.75rem); letter-spacing: -0.03em; }
+  .sheet__body { padding: clamp(1.25rem, 4vw, 2.25rem); display: grid; gap: 1.5rem; background-image: var(--wash); }
+  .sheet__intro { font-size: var(--step-1); line-height: 1.5; color: var(--ink); }
+  .sheet__for { margin-top: 0.75rem; color: var(--ink-soft); font-size: var(--step--1); }
+  .sheet__for span { font-weight: 600; color: var(--green); margin-right: 0.25em; }
+  .sheet h4 { margin: 0; font: 400 0.75rem/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bronze-ink); }
+  .menu-list { list-style: none; margin: -0.5rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+  .menu-list li {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.85rem 1rem; border-radius: 14px;
+    background: #fff; border: 1px solid var(--line);
+  }
+  .menu-list svg { width: 1.35rem; height: 1.35rem; flex: none; }
+  .menu-list circle { fill: rgb(185 168 245 / 0.25); }
+  .menu-list path { fill: none; stroke: var(--bronze-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sheet__split { display: grid; gap: 1.25rem; align-items: start; }
+  .expect { margin: 1rem 0 0; padding: 0; list-style: none; counter-reset: e; display: grid; gap: 0.85rem; }
+  .expect li { counter-increment: e; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; color: var(--ink-soft); }
+  .expect li::before { content: counter(e); display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--green); color: #fff; font-size: 0.875rem; }
+  .sheet__extra { width: 100%; height: auto; border-radius: 16px; display: block; }
+  .sheet__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+  .sheet__cta p { font-size: var(--step--1); color: var(--ink-soft); }
+  .sheet__nav { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .sheet__nav button {
+    min-height: 2.75rem; padding: 0.5rem 0; border: 0; background: none; cursor: pointer;
+    font: 500 0.9375rem/1.3 var(--font); color: var(--green); text-align: left;
+  }
+  .sheet__nav button:last-child { text-align: right; margin-left: auto; }
+  @media (hover: hover) and (pointer: fine) { .sheet__nav button:hover { text-decoration: underline; } }
+  @media (min-width: 40rem) { .menu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) { .sheet__split { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); } }
+  /* Phones: the sheet fills the screen like an app page */
+  @media (max-width: 39.99rem) {
+    .sheet { width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
+    .sheet__inner { max-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+    .sheet__hero { aspect-ratio: 4 / 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open], .sheet[open]::backdrop { animation: none; }
+    .service, .service__media :global(img), .service__open svg { transition: none; }
+    .service:hover { transform: none; }
+    .service:hover .service__media :global(img) { transform: none; }
+  }
+</style>
+<style is:global>
+  html.sheet-open { overflow: hidden; }
 </style>
